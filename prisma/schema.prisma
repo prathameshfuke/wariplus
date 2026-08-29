@@ -1,0 +1,683 @@
+// =============================================================
+// WariPlus — Prisma Schema
+// PostgreSQL + Prisma 5
+//
+// Source of truth: docs/WariPlus_MASTER_CONTEXT.md
+// Architecture:    docs/WariPlus_Atlas_Architecture.md
+//
+// ML note: model is GradientBoostingRegressor predicting
+//          delta_density_15 (NOT direct density, NOT Random Forest)
+//          Artifact: services/ml-service/models/wari_delta_forecaster.joblib
+// =============================================================
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// =============================================================
+// ENUMS
+// =============================================================
+
+/// System roles. Never trust the client-supplied role — always
+/// validate server-side on every request.
+enum Role {
+  ADMIN
+  LEADER
+  VOLUNTEER
+}
+
+/// Operational zone safety state. Computed by the predictive
+/// worker; never written by the Node API directly.
+enum ZoneStatus {
+  SAFE
+  WARNING
+  DANGER
+}
+
+/// Zone type along the Wari route. Determines capacity ceilings
+/// and ML context features (zone_archetype in PredictRequest).
+enum ZoneArchetype {
+  ORIGIN       // Alandi / Dehu departure point
+  CORRIDOR     // Open marching route
+  HALT         // Overnight rest location
+  CONVERGENCE  // Pandharpur destination zone
+}
+
+/// Online presence state for a leader device.
+enum LeaderStatus {
+  ONLINE  // Pinged within STALE_LEADER_THRESHOLD_MIN
+  STALE   // No ping for > threshold (worker sets this)
+  OFFLINE // Manually offline or no ping for extended period
+}
+
+/// Assignment state for a volunteer.
+enum VolunteerStatus {
+  AVAILABLE
+  ASSIGNED
+  OFFLINE
+}
+
+/// Emergency / incident classification (from PRD emergency screen).
+enum IncidentType {
+  MEDICAL
+  STAMPEDE     // Crush / crowd surge
+  FIRE
+  MISSING_PERSON
+  ALTERCATION
+  OTHER
+}
+
+/// Triage severity used for dispatch prioritisation.
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+/// Incident lifecycle. Admin drives status transitions.
+enum IncidentStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+/// Physical or operational resource type for dispatch.
+enum ResourceType {
+  AMBULANCE
+  FOOD_TRUCK
+  VOLUNTEER_TEAM
+  WATER       // Mobile water station
+  BED         // Medical bed at camp
+}
+
+/// Resource availability state. Only AVAILABLE resources
+/// can be dispatched. API enforces this; no client override.
+enum ResourceStatus {
+  AVAILABLE
+  DISPATCHED
+  OFFLINE // Out of service / maintenance
+}
+
+/// Dispatch lifecycle state machine:
+/// PENDING → EN_ROUTE → ARRIVED → COMPLETED
+///                              ↘ CANCELLED
+enum DispatchStatus {
+  PENDING
+  EN_ROUTE
+  ARRIVED
+  COMPLETED
+  CANCELLED
+}
+
+/// Ingestion channel for a crowd observation.
+/// Worker uses this for source-quality weighting.
+enum ObsSource {
+  CELLULAR  // Direct HTTPS from leader device
+  BLE       // Relayed via BLE mesh
+  SMS       // Parsed from SMS gateway webhook
+  SIMULATED // Seed / demo data
+}
+
+/// Connectivity transport channel for presence heartbeats.
+enum ConnChannel {
+  CELLULAR
+  BLE
+  SMS
+}
+
+/// Connectivity channel health state.
+enum ConnStatus {
+  ONLINE
+  DEGRADED // Intermittent / high latency
+  OFFLINE
+}
+
+/// Lost-and-found case lifecycle.
+enum LostStatus {
+  OPEN
+  FOUND
+  CLOSED
+}
+
+/// Volunteer task lifecycle.
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+}
+
+/// Training data provenance. Used for model retraining lineage.
+/// Source evolution: KAGGLE + SYNTHETIC → REAL_PING dominated.
+enum DataSource {
+  KAGGLE     // Original India crowd-flow dataset (remapped cols)
+  SYNTHETIC  // Generated Wari-specific minute-level simulation
+  REAL_PING  // Live leader observations ingested during a real Wari
+}
+
+/// Prediction confidence source. EWMA_FALLBACK means the ML
+/// service was unreachable; trend extrapolation was used instead.
+enum PredConf {
+  ML           // GradientBoostingRegressor via FastAPI
+  EWMA_FALLBACK // Exponentially weighted moving average trend
+}
+
+// =============================================================
+// CORE ENTITIES
+// =============================================================
+
+/// Human account. A User has exactly one role-specific profile
+/// (Leader XOR Volunteer) or is ADMIN with neither.
+model User {
+  id        String    @id @default(cuid())
+  phone     String?   @unique // OTP auth for leaders/volunteers
+  email     String?   @unique // Password auth for admins
+  name      String
+  role      Role
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  leader    Leader?
+  volunteer Volunteer?
+
+  @@index([role])
+  @@map("users")
+}
+
+// =============================================================
+// ZONE
+// =============================================================
+
+/// A named segment of the Wari route monitored by WariPlus.
+/// There are 8 operational simulation zones (A–H).
+/// safeCapacityThreshold is admin-configurable — the value
+/// stored here is the simulation assumption; it must be
+/// replaced with real field assessments before production use.
+model Zone {
+  id   String @id @default(cuid())
+  code String @unique // A | B | C | D | E | F | G | H
+
+  // Identity
+  name      String
+  archetype ZoneArchetype
+
+  // Physical
+  areaM2 Float // Zone surface area in square metres
+
+  // Capacity (admin-configurable)
+  safeCapacityThreshold Float // Max safe crowd count (people)
+  warningThreshold      Float @default(0.70) // Fraction of safeCapacityThreshold
+  dangerThreshold       Float @default(0.90) // Fraction of safeCapacityThreshold
+
+  // Route
+  routeOrder        Int     @unique // 1-based, A=1 … H=8
+  isDestinationZone Boolean @default(false) // true only for Zone H (Pandharpur)
+
+  // Operational state (worker writes; API reads)
+  status          ZoneStatus  @default(SAFE)
+  predictedStatus ZoneStatus?          // null = no prediction yet
+  lastObservationAt DateTime? // UTC timestamp of the latest ingested observation
+
+  isActive Boolean @default(true) // Soft-delete flag
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  leaders           Leader[]
+  volunteers        Volunteer[]
+  observations      CrowdObservation[]
+  predictions       Prediction[]
+  incidents         Incident[]
+  dispatches        Dispatch[]
+  resources         Resource[]
+  connectivityEvents ConnectivityEvent[]
+  trainingRecords   TrainingRecord[]
+  lostFoundCases    LostFoundCase[]
+  tasks             Task[]
+
+  @@index([routeOrder])
+  @@index([status])
+  @@map("zones")
+}
+
+// =============================================================
+// LEADER / VOLUNTEER / DINDI
+// =============================================================
+
+/// A Dindi is a pilgrimage group (procession unit) that travels
+/// together. A leader may belong to one Dindi.
+model Dindi {
+  id         String   @id @default(cuid())
+  name       String
+  groupCount Int      @default(0) // Total registered pilgrims
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  leaders Leader[]
+
+  @@map("dindis")
+}
+
+/// A registered Dindi leader who submits crowd observations
+/// and receives zone alerts on their mobile device.
+model Leader {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  dindiId String?
+  dindi   Dindi?  @relation(fields: [dindiId], references: [id], onDelete: SetNull)
+
+  zoneId String?
+  zone   Zone?   @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+
+  // Telemetry
+  groupCount Int          @default(0) // Self-reported group size
+  battery    Int?         // Device battery % (0–100)
+  lastPingAt DateTime?    // UTC timestamp of last observation/heartbeat
+  status     LeaderStatus @default(OFFLINE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  observations CrowdObservation[]
+  incidents    Incident[]
+
+  @@index([zoneId])
+  @@index([status])
+  @@index([status, lastPingAt]) // Worker stale-leader detection query
+  @@map("leaders")
+}
+
+/// A registered volunteer assigned to tasks within zones.
+model Volunteer {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  zoneId String?
+  zone   Zone?         @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  skills String[]      // Free-text skill tags, e.g. ["first-aid", "marathi"]
+  status VolunteerStatus @default(OFFLINE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tasks Task[]
+
+  @@index([zoneId])
+  @@index([status])
+  @@map("volunteers")
+}
+
+// =============================================================
+// CROWD OBSERVATION (LeaderPing)
+// =============================================================
+
+/// A single crowd observation submitted by a leader or volunteer.
+/// This is the primary sensor input that feeds the predictive worker.
+///
+/// Raw time-series derived ML features (lags, rolling means, slopes)
+/// are NOT stored here — they are computed by the worker's
+/// feature-builder at prediction time from this table's history.
+///
+/// BLE deduplication: bleMessageId is globally unique when set.
+/// PostgreSQL treats NULL ≠ NULL for unique indexes, so two rows
+/// with bleMessageId = NULL do not conflict.
+model CrowdObservation {
+  id String @id @default(cuid())
+
+  zoneId String
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  leaderId String?
+  leader   Leader? @relation(fields: [leaderId], references: [id], onDelete: SetNull)
+
+  // ── Core observation ─────────────────────────────
+  observedCrowdCount Int   // Estimated headcount in zone
+  observedDensityM2  Float // people per m² (observedCrowdCount / zone.areaM2)
+
+  // ── Quality / coverage ───────────────────────────
+  /// Fraction of zone covered by reporting leaders (0.0–1.0).
+  /// Coverage-corrected density = observedDensityM2 / reportingCoverage.
+  /// Computed by worker feature-builder; not persisted here.
+  reportingCoverage Float @default(1.0)
+  leaderPingCount   Int   @default(1) // How many leaders contributed to this reading
+
+  // ── Movement (optional — mobile GPS/accelerometer) ─
+  estimatedGroupSize Int?   // Median group size in this observation
+  inflow             Float? // People entering zone per minute
+  outflow            Float? // People leaving zone per minute
+  meanVelocityMps    Float? // Mean walking velocity in m/s
+
+  // ── Environmental context ────────────────────────
+  weather      String? // Sunny | Cloudy | Rainy | Clear (from device/API)
+  temperatureC Float?
+
+  // ── Ingestion metadata ───────────────────────────
+  source        ObsSource // How this observation reached the API
+  bleMessageId  String?   // BLE message UUID — dedup key (unique when non-null)
+
+  /// Device-reported observation time. May differ from syncedAt
+  /// if the device was offline and syncing a queued observation.
+  observedAt DateTime
+
+  /// Server receipt time. Always set by the API on write.
+  syncedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@unique([bleMessageId]) // NULL rows are not compared (PG semantics)
+  @@index([zoneId, observedAt(sort: Desc)]) // Worker: last-15-min query
+  @@index([leaderId, syncedAt(sort: Desc)]) // Stale leader detection
+  @@index([source])
+  @@map("crowd_observations")
+}
+
+// =============================================================
+// PREDICTION
+// =============================================================
+
+/// A prediction record produced by the predictive worker on each
+/// 60-second tick. The worker calls FastAPI /predict, receives
+/// predicted_delta_density_15, reconstructs future density as:
+///
+///   predictedDensityT15 = observedDensity + predictedDeltaDensity15
+///
+/// The safety engine then evaluates this against zone capacity.
+/// The Node API NEVER writes to this table.
+model Prediction {
+  id     String @id @default(cuid())
+  zoneId String
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  // ── Input snapshot ───────────────────────────────
+  observedDensity Float // Density at the moment the prediction was made
+
+  // ── ML output ────────────────────────────────────
+  predictedDeltaDensity15 Float // Δdensity output from GBR pipeline
+  predictedDensityT15     Float // = observedDensity + predictedDeltaDensity15
+  predictedCrowdT15       Int   // = predictedDensityT15 × zone.areaM2
+
+  // ── Safety evaluation ────────────────────────────
+  predictedStatus ZoneStatus // SAFE | WARNING | DANGER
+  safeCapacity    Float      // zone.safeCapacityThreshold at prediction time
+
+  // ── Metadata ─────────────────────────────────────
+  confidence    PredConf // ML or EWMA_FALLBACK
+  modelVersion  String   @default("unknown") // From metadata.json
+  forecastHorizonMin Int @default(15) // Always 15 for current model
+
+  /// Estimated UTC time when zone will breach capacity, or null if safe.
+  breachExpectedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([zoneId, createdAt(sort: Desc)]) // Dashboard: latest prediction per zone
+  @@index([predictedStatus]) // Alert filtering
+  @@map("predictions")
+}
+
+// =============================================================
+// INCIDENT
+// =============================================================
+
+/// An emergency or operational incident reported by any authenticated
+/// user. Types match the PRD emergency screen.
+model Incident {
+  id String @id @default(cuid())
+
+  zoneId String
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  reporterId String?
+  reporter   Leader? @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  // Classification
+  type     IncidentType
+  severity Severity
+  status   IncidentStatus @default(OPEN)
+
+  // Location (optional GPS)
+  lat Float?
+  lng Float?
+
+  description String?
+
+  // Timestamps
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  dispatches Dispatch[]
+
+  @@index([zoneId, status])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([type, severity])
+  @@map("incidents")
+}
+
+// =============================================================
+// RESOURCE
+// =============================================================
+
+/// A deployable resource (ambulance, food truck, etc.)
+/// Status transitions: AVAILABLE → DISPATCHED → AVAILABLE
+/// The API enforces availability before creating a Dispatch row.
+model Resource {
+  id    String @id @default(cuid())
+  type  ResourceType
+  label String // Human-readable name, e.g. "Ambulance-01"
+
+  /// Current zone where the resource is stationed or deployed.
+  zoneId String?
+  zone   Zone?   @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+
+  status ResourceStatus @default(AVAILABLE)
+
+  // Current GPS position (optional; updated via field-team patches)
+  lat Float?
+  lng Float?
+
+  /// Capacity only applicable for BED / WATER resource types.
+  capacity Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  dispatches Dispatch[]
+
+  @@index([status])
+  @@index([zoneId, status]) // "Available resources near zone X"
+  @@map("resources")
+}
+
+// =============================================================
+// DISPATCH
+// =============================================================
+
+/// Links a resource to an incident/zone for a specific deployment.
+/// State machine: PENDING → EN_ROUTE → ARRIVED → COMPLETED
+///                                              ↘ CANCELLED
+///
+/// A resource can only have ONE active dispatch at a time.
+/// The API checks Resource.status before creating a Dispatch.
+model Dispatch {
+  id String @id @default(cuid())
+
+  incidentId String?
+  incident   Incident? @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+
+  zoneId String
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+
+  /// userId of the admin who dispatched, or "SYSTEM" for auto-dispatch.
+  dispatchedBy String?
+
+  etaMinutes Int?
+
+  status DispatchStatus @default(PENDING)
+
+  // Timeline
+  assignedAt   DateTime  @default(now())
+  enRouteAt    DateTime?
+  arrivedAt    DateTime?
+  completedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([resourceId, status]) // Double-dispatch prevention query
+  @@index([zoneId, status])
+  @@index([incidentId])
+  @@map("dispatches")
+}
+
+// =============================================================
+// LOST AND FOUND
+// =============================================================
+
+/// A case tracking a lost person at the Wari.
+/// Mobile app supports BLE tag scanning to match cases.
+model LostFoundCase {
+  id String @id @default(cuid())
+
+  reporterId String? // userId of the person who filed the report
+
+  // Person details
+  name        String?
+  age         Int?
+  description String
+
+  // Location context
+  zoneId String?
+  zone   Zone?   @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+
+  lat Float?
+  lng Float?
+
+  // BLE wristband tag (if assigned at registration)
+  bleTag   String?
+  photoUrl String? // URL to uploaded photo (S3 / Cloudinary)
+
+  status LostStatus @default(OPEN)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([bleTag]) // BLE scan match lookup
+  @@map("lost_found_cases")
+}
+
+// =============================================================
+// CONNECTIVITY EVENT
+// =============================================================
+
+/// Records a connectivity heartbeat or channel state change from a
+/// leader device. The /dashboard/connectivity view reads the latest
+/// event per leader per channel to render the health grid.
+///
+/// The worker marks leaders as STALE when lastPingAt crosses the
+/// threshold — not based on ConnectivityEvent alone.
+model ConnectivityEvent {
+  id String @id @default(cuid())
+
+  zoneId String
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  leaderId String? // nullable for gateway-level events
+
+  channel ConnChannel
+  status  ConnStatus
+
+  rssi Int? // Signal strength in dBm (BLE/cellular RSSI)
+
+  createdAt DateTime @default(now())
+
+  @@index([zoneId, createdAt(sort: Desc)])
+  @@index([leaderId, channel, createdAt(sort: Desc)]) // Latest per leader per channel
+  @@map("connectivity_events")
+}
+
+// =============================================================
+// TASK
+// =============================================================
+
+/// Operational task assigned to a volunteer (e.g., water distribution,
+/// crowd-flow direction). Created by admin; accepted by volunteer.
+model Task {
+  id          String @id @default(cuid())
+  title       String
+  description String?
+
+  zoneId String?
+  zone   Zone?   @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+
+  volunteerId String?
+  volunteer   Volunteer? @relation(fields: [volunteerId], references: [id], onDelete: SetNull)
+
+  status TaskStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([volunteerId, status])
+  @@index([zoneId, status])
+  @@map("tasks")
+}
+
+// =============================================================
+// TRAINING RECORD
+// =============================================================
+
+/// Stores an individual training data point for ML retraining.
+/// Source tracks provenance for the retraining pipeline:
+///   KAGGLE     — from the India crowd-flow Kaggle dataset
+///   SYNTHETIC  — from the Wari synthetic generator
+///   REAL_PING  — from live CrowdObservation ingestion
+///
+/// The worker asynchronously inserts REAL_PING rows after each
+/// prediction tick. Failures are logged but never block predictions.
+///
+/// Offline training uses an exported snapshot of this table;
+/// the ML service (FastAPI) never reads from PostgreSQL directly.
+model TrainingRecord {
+  id String @id @default(cuid())
+
+  zoneId String
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  // Time context
+  timestamp DateTime // Original observation/simulation timestamp
+  routeDay  Int?     // Day number on the Wari route (0=departure day)
+  hour      Int?     // Hour of day (0–23)
+  weekday   Int?     // 0=Monday … 6=Sunday
+
+  // Environmental context
+  weather      String?
+  temperatureC Float?
+  event        String? // Wari event phase (e.g. "Regular Walking Day")
+
+  // Ground-truth density (hidden during inference; target for training)
+  actualDensity Float // people/m²
+
+  // Provenance
+  source DataSource
+
+  createdAt DateTime @default(now())
+
+  @@index([zoneId, source])
+  @@index([source, timestamp])
+  @@index([zoneId, timestamp(sort: Desc)])
+  @@map("training_records")
+}

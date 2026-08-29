@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+# Keep .env.example and .env.test committed
+!.env.example
+!.env.test
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Prisma
+prisma/generated/
+
+# TypeScript
+*.tsbuildinfo
+
+# OS
+.DS_Store
+*.swp
+*.swo
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Data files (large, not for VCS)
+data/*.csv
+data/*.parquet
+
+# ML artifacts are committed intentionally (small joblib)
+# services/ml-service/models/wari_delta_forecaster.joblib → committed
