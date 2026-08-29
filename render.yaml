@@ -1,0 +1,61 @@
+services:
+  # ─── 1. PostgreSQL Database ──────────────────────────────────────
+  - type: psql
+    name: wariplus-db
+    plan: starter # Use starter or standard for production; free for hackathon
+
+  # ─── 2. Python FastAPI ML Service ────────────────────────────────
+  - type: web
+    name: wariplus-ml
+    env: python
+    plan: starter
+    buildCommand: "cd services/ml-service && pip install -r requirements.txt"
+    startCommand: "cd services/ml-service && uvicorn main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: "/health"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+
+  # ─── 3. Node API (Gateway) ───────────────────────────────────────
+  - type: web
+    name: wariplus-api
+    env: node
+    plan: starter
+    buildCommand: "npm install && npx prisma generate && npm run build --workspace=services/api"
+    startCommand: "npm start --workspace=services/api"
+    healthCheckPath: "/health"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wariplus-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SOCKET_CORS_ORIGINS
+        value: "*" # Update to frontend URL in production
+
+  # ─── 4. Node Predictive Worker ───────────────────────────────────
+  - type: worker
+    name: wariplus-worker
+    env: node
+    plan: starter
+    buildCommand: "npm install && npx prisma generate && npm run build --workspace=services/worker"
+    startCommand: "npm start --workspace=services/worker"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wariplus-db
+          property: connectionString
+      - key: ML_SERVICE_URL
+        fromService:
+          type: web
+          name: wariplus-ml
+          envVarKey: RENDER_INTERNAL_URL
+      - key: WORKER_TICK_INTERVAL_MS
+        value: "60000"
+      - key: ML_REQUEST_TIMEOUT_MS
+        value: "5000"

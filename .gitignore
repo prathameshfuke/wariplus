@@ -48,3 +48,24 @@ data/*.parquet
 
 # ML artifacts are committed intentionally (small joblib)
 # services/ml-service/models/wari_delta_forecaster.joblib → committed
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Scratch / test scripts
+e2e_test.ts
+test_api.ts
+test_critical_path.ts
+test_secret.ts
+test_zones.ts
+fix_index.js
+fix_types.js
+generate_api.js
+generate_api_part2.js
+inspect_joblib.py
+parse_joblib_mock.py
+parse_pickle.py
