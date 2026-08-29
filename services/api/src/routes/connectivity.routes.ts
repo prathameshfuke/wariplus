@@ -10,6 +10,21 @@ import { Events } from '@wariplus/event-contracts';
 const router = Router();
 router.use(authenticate);
 
+router.get('/', async (req, res, next) => {
+  try {
+    const events = await prisma.connectivityEvent.findMany({
+      include: { zone: true },
+      orderBy: { createdAt: 'desc' },
+      take: 50
+    });
+    const leaders = await prisma.leader.findMany({
+      include: { zone: true, user: true, dindi: true },
+      orderBy: { lastPingAt: 'desc' }
+    });
+    res.json({ data: { events, leaders } });
+  } catch(e) { next(e); }
+});
+
 router.post('/heartbeat', authorize('LEADER'), validate(connectivityHeartbeatSchema), async (req, res, next) => {
   try {
     const leader = await prisma.leader.findUnique({ where: { userId: req.user!.id } });

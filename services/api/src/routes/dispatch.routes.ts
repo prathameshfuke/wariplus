@@ -10,6 +10,20 @@ import { Events } from '@wariplus/event-contracts';
 const router = Router();
 router.use(authenticate);
 
+router.get('/', async (req, res, next) => {
+  try {
+    const dispatches = await prisma.dispatch.findMany({
+      include: {
+        resource: true,
+        incident: true,
+        zone: true
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+    res.json({ data: dispatches });
+  } catch(e) { next(e); }
+});
+
 router.post('/', authorize('ADMIN'), validate(dispatchCreateSchema), async (req, res, next) => {
   try {
     const { resourceId } = req.body;

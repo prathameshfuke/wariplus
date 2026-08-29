@@ -6,7 +6,14 @@ import { authenticate, authorize } from '../middleware/auth';
 const router = Router();
 router.use(authenticate);
 router.get('/', authorize('ADMIN'), async (req, res, next) => {
-  try { res.json({ data: await prisma.leader.findMany({ where: req.query as any }) }); } catch(e) { next(e); }
+  try {
+    res.json({
+      data: await prisma.leader.findMany({
+        include: { user: true, zone: true, dindi: true },
+        orderBy: { createdAt: 'desc' }
+      })
+    });
+  } catch(e) { next(e); }
 });
 router.patch('/:id', authorize('ADMIN'), async (req, res, next) => {
   try { res.json({ data: await prisma.leader.update({ where: { id: String(req.params.id) }, data: req.body }) }); } catch(e) { next(e); }

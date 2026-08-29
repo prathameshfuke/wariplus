@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #fa520f;
+  --color-primary-deep: #cc3a05;
+  --color-cream: #fff8e0;
+  --color-cream-soft: #fffaeb;
+  --color-cream-deeper: #fff0c2;
+  --color-beige-deep: #e6d5a8;
+  --color-ink: #1f1f1f;
+  --color-charcoal: #2c2c2c;
+  --color-slate: #4a4a4a;
+  --color-steel: #6a6a6a;
+  --color-hairline: #e5e5e5;
+  --color-hairline-soft: #ededed;
+  --color-hairline-strong: #c7c7c7;
+}
+
+body {
+  color: #1f1f1f;
+  background-color: #fafafa;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Custom scrollbar matching design system */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #fffaeb;
+}
+::-webkit-scrollbar-thumb {
+  background: #e6d5a8;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ffa110;
+}
+
+@keyframes pulse-danger {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+  }
+}
+
+@keyframes pulse-warning {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 161, 16, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 161, 16, 0);
+  }
+}
+
+.pulse-breach-danger {
+  animation: pulse-danger 2s infinite;
+}
+
+.pulse-breach-warning {
+  animation: pulse-warning 2.5s infinite;
+}
+
+/* The signature sunset stripe gradient */
+.sunset-stripe {
+  background: linear-gradient(90deg, #fa520f 0%, #ff8105 25%, #ffa110 50%, #ffd900 75%, #fff8e0 100%);
+}
+
+.card-cream {
+  background-color: #fff8e0;
+  border: 1px solid #e6d5a8;
+}
+
+.card-cream-soft {
+  background-color: #fffaeb;
+  border: 1px solid #e6d5a8;
+}
+
+.card-canvas {
+  background-color: #ffffff;
+  border: 1px solid #ededed;
+}

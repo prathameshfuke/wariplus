@@ -12,7 +12,10 @@ router.use(authenticate);
 
 router.get('/', async (req, res, next) => {
   try {
-    const resources = await prisma.resource.findMany({ where: req.query as any });
+    const resources = await prisma.resource.findMany({
+      include: { zone: true },
+      orderBy: { label: 'asc' }
+    });
     res.json({ data: resources });
   } catch(e) { next(e); }
 });

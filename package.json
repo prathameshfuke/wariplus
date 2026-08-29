@@ -9,6 +9,7 @@
     "packages/*"
   ],
   "scripts": {
+    "dev:dashboard": "npm run dev --workspace=apps/dashboard",
     "dev:api": "npm run dev --workspace=services/api",
     "dev:worker": "npm run dev --workspace=services/worker",
     "dev:ml": "cd services/ml-service && source venv/bin/activate && uvicorn main:app --reload --port 8000",

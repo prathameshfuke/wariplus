@@ -13,7 +13,10 @@ router.use(authenticate);
 
 router.get('/', async (req, res, next) => {
   try {
-    const lf = await prisma.lostFoundCase.findMany({ where: req.query as any });
+    const lf = await prisma.lostFoundCase.findMany({
+      include: { zone: true },
+      orderBy: { createdAt: 'desc' }
+    });
     res.json({ data: lf });
   } catch(e) { next(e); }
 });

@@ -30,7 +30,15 @@ router.post('/', validate(incidentCreateSchema), async (req, res, next) => {
 
 router.get('/', async (req, res, next) => {
   try {
-    const incs = await prisma.incident.findMany({ where: req.query as any });
+    const incs = await prisma.incident.findMany({
+      include: {
+        zone: true,
+        dispatches: {
+          include: { resource: true }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
     res.json({ data: incs });
   } catch(e) { next(e); }
 });
