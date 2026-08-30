@@ -8,6 +8,11 @@ export const loginSchema = z.object({
   otp: z.string().optional()
 }).refine(data => (data.phone && data.otp) || (data.email && data.password), { message: "Either phone/otp or email/password required" });
 
+export const devLoginSchema = z.object({
+  phone: z.string().min(1),
+  role: z.enum(['LEADER', 'VOLUNTEER'])
+});
+
 export const patchZoneSchema = z.object({
   safeCapacityThreshold: z.number().optional(),
   warningThreshold: z.number().optional(),
@@ -42,7 +47,12 @@ export const incidentCreateSchema = z.object({
   severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
   description: z.string().optional(),
   lat: z.number().optional(),
-  lng: z.number().optional()
+  lng: z.number().optional(),
+  bleMessageId: z.string().optional()
+});
+
+export const bleIncidentSyncSchema = z.object({
+  incidents: z.array(incidentCreateSchema)
 });
 
 export const incidentPatchSchema = z.object({

@@ -71,9 +71,6 @@ export default function DashboardPage() {
       ]);
 
       setZones(z);
-      if (!selectedZone && z.length > 0) {
-        setSelectedZone(z[0]);
-      }
       setIncidents(inc);
       setResources(r);
       setDispatches(d);
@@ -85,7 +82,7 @@ export default function DashboardPage() {
     } catch (e) {
       console.error('Error fetching initial dashboard telemetry', e);
     }
-  }, [selectedZone]);
+  }, []);
 
   useEffect(() => {
     loadAllData();
@@ -301,6 +298,7 @@ export default function DashboardPage() {
             leaders={leaders}
             zones={zones}
             connectivityEvents={connectivityEvents}
+            onViewRoster={() => setActiveTab('dindis')}
           />
         )}
 

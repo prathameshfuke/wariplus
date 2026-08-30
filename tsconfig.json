@@ -13,7 +13,9 @@
     "baseUrl": ".",
     "paths": {
       "@wariplus/shared-types": ["packages/shared-types/src/index.ts"],
-      "@wariplus/event-contracts": ["packages/event-contracts/src/index.ts"]
+      "@wariplus/event-contracts": ["packages/event-contracts/src/index.ts"],
+      "@wariplus/design-tokens": ["packages/design-tokens/src/index.ts"],
+      "@wariplus/i18n": ["packages/i18n/src/index.ts"]
     }
   },
   "include": ["prisma/**/*.ts", "packages/**/*.ts"],

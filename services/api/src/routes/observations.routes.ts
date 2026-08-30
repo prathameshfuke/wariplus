@@ -44,14 +44,26 @@ router.post('/', authorize('LEADER', 'VOLUNTEER'), validate(observationSchema), 
 
 router.post('/ble-sync', authorize('LEADER'), validate(bleSyncSchema), async (req, res, next) => {
   try {
+    const leader = await prisma.leader.findUnique({ where: { userId: req.user!.id } });
+    const leaderId = leader?.id ?? null;
+
     let synced = 0;
     for (const data of req.body.observations) {
       if (!data.bleMessageId) continue;
       const exists = await prisma.crowdObservation.findUnique({ where: { bleMessageId: data.bleMessageId } });
       if (!exists) {
-        await prisma.crowdObservation.create({
-          data: { ...data, observedAt: new Date(data.observedAt), syncedAt: new Date() }
+        const obs = await prisma.crowdObservation.create({
+          data: { ...data, leaderId, observedAt: new Date(data.observedAt), syncedAt: new Date() }
         });
+
+        io.to('admin').to(`zone:${obs.zoneId}`).emit(Events.ZONE_UPDATE, {
+          zoneId: obs.zoneId,
+          status: 'SAFE', // Simplified logic; worker calculates actual status later
+          currentDensity: obs.observedDensityM2,
+          leaderCount: 1,
+          updatedAt: new Date().toISOString()
+        });
+
         synced++;
       }
     }

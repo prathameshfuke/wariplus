@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "map": "Route Map",
+    "incidents": "Incidents",
+    "predictions": "ML Predictions",
+    "resources": "Resources & Fleet",
+    "connectivity": "BLE & Connectivity",
+    "lostFound": "Lost & Found",
+    "dindis": "Dindis & Leaders"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "dispatch": "Dispatch",
+    "refresh": "Refresh",
+    "loading": "Loading...",
+    "retry": "Retry"
+  },
+  "status": {
+    "safe": "Safe",
+    "warning": "Warning",
+    "danger": "Danger"
+  },
+  "dashboard": {
+    "noDindisRegistered": "No Dindis registered yet",
+    "noIncidentsReported": "No incidents reported yet",
+    "noResourcesAvailable": "No resources available yet",
+    "noLostFoundReports": "No Lost & Found reports yet"
+  },
+  "mobile": {
+    "home": "Home",
+    "emergency": "Emergency",
+    "flag": "Flag",
+    "tasks": "Tasks",
+    "lostFound": "Lost & Found",
+    "profile": "Profile"
+  },
+  "emergency": {
+    "holdToConfirm": "Hold to Confirm",
+    "medical": "Medical",
+    "stampede": "Stampede",
+    "fire": "Fire",
+    "missingPerson": "Missing Person",
+    "altercation": "Altercation",
+    "other": "Other",
+    "holdInstructions": "Hold the button for 2-3 seconds to send.",
+    "descriptionLabel": "What's happening? (optional)",
+    "descriptionPlaceholder": "Short description",
+    "sent": "Sent — the control room has been notified.",
+    "queued": "Queued — will send once a connection is found.",
+    "failed": "Failed to send. Please try again.",
+    "selectType": "Select incident type"
+  },
+  "connectivity": {
+    "cellular": "Cellular",
+    "bleMesh": "BLE Mesh",
+    "smsOnly": "SMS Only",
+    "leadersOnChannel": "Leaders last seen on this channel",
+    "noChannelTelemetry": "No channel telemetry reported yet.",
+    "degradedZones": "Zones with degraded connectivity",
+    "viewRoster": "View leader roster",
+    "online": "Online",
+    "meshOnly": "Mesh Only",
+    "offline": "Offline"
+  },
+  "auth": {
+    "title": "WariPlus Leader",
+    "phoneLabel": "Phone number",
+    "phonePlaceholder": "10-digit phone number",
+    "roleLabel": "I am a",
+    "leader": "Leader",
+    "volunteer": "Volunteer",
+    "login": "Log In",
+    "loginFailed": "Could not log in. Please check the number and try again."
+  },
+  "home": {
+    "yourZone": "Your zone",
+    "noZoneSet": "No zone set",
+    "setZone": "Set zone in Profile",
+    "meshStatus": "BLE mesh",
+    "meshRunning": "Running",
+    "meshStopped": "Stopped",
+    "startMesh": "Start mesh",
+    "stopMesh": "Stop mesh",
+    "peersConnected": "{{count}} peers connected"
+  },
+  "flagAlerts": {
+    "title": "Zone Alerts",
+    "empty": "No alerts yet.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged"
+  },
+  "tasksScreen": {
+    "title": "Tasks",
+    "empty": "No dispatches yet.",
+    "resourceType": "Resource",
+    "eta": "ETA",
+    "minutes": "{{count}} min",
+    "markComplete": "Mark Complete",
+    "completed": "Completed",
+    "noServerSync": "This task is mesh-relayed only; completion is not yet synced to the server."
+  },
+  "lostFoundScreen": {
+    "title": "Report Lost or Found",
+    "nameLabel": "Name (if known)",
+    "ageLabel": "Age (if known)",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Clothing, last seen location, etc.",
+    "submit": "Submit",
+    "requiresInternet": "Lost & Found requires an internet connection.",
+    "submitted": "Report submitted.",
+    "submitFailed": "Could not submit. Please try again.",
+    "scanComingSoon": "QR scan — coming soon."
+  },
+  "profileScreen": {
+    "nicknameLabel": "Nickname",
+    "nicknamePlaceholder": "Shown to nearby leaders on the mesh",
+    "zoneLabel": "Assigned zone",
+    "phoneLabel": "Phone",
+    "languageLabel": "Language",
+    "english": "English",
+    "marathi": "मराठी",
+    "logout": "Log Out"
+  },
+  "tasksDetail": {
+    "title": "Task Detail",
+    "notFound": "Task not found.",
+    "dispatchId": "Dispatch ID",
+    "message": "Message"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "map": "थेट नकाशा",
+    "incidents": "घटना केंद्र",
+    "predictions": "१५-मि. भाकीत",
+    "resources": "संसाधने व दल",
+    "connectivity": "मेश कनेक्टिव्हिटी",
+    "lostFound": "हरवलेले व्यक्ती",
+    "dindis": "दिंडी प्रमुख"
+  },
+  "common": {
+    "save": "जतन करा",
+    "cancel": "रद्द करा",
+    "confirm": "पुष्टी करा",
+    "dispatch": "रवाना करा",
+    "refresh": "रिफ्रेश करा",
+    "loading": "लोड होत आहे...",
+    "retry": "पुन्हा प्रयत्न करा"
+  },
+  "status": {
+    "safe": "सुरक्षित",
+    "warning": "इशारा",
+    "danger": "धोका"
+  },
+  "dashboard": {
+    "noDindisRegistered": "अद्याप कोणतीही दिंडी नोंदणीकृत नाही",
+    "noIncidentsReported": "अद्याप कोणतीही घटना नोंदवली नाही",
+    "noResourcesAvailable": "सध्या कोणतीही संसाधने उपलब्ध नाहीत",
+    "noLostFoundReports": "अद्याप हरवलेले/सापडलेले अहवाल नाहीत"
+  },
+  "mobile": {
+    "home": "मुख्यपृष्ठ",
+    "emergency": "आपत्कालीन",
+    "flag": "चिन्हांकित करा",
+    "tasks": "कामे",
+    "lostFound": "हरवलेले व्यक्ती",
+    "profile": "प्रोफाइल"
+  },
+  "emergency": {
+    "holdToConfirm": "पुष्टीसाठी दाबून ठेवा",
+    "medical": "वैद्यकीय",
+    "stampede": "चेंगराचेंगरी",
+    "fire": "आग",
+    "missingPerson": "हरवलेली व्यक्ती",
+    "altercation": "वाद-भांडण",
+    "other": "इतर",
+    "holdInstructions": "पाठवण्यासाठी बटण २-३ सेकंद दाबून ठेवा.",
+    "descriptionLabel": "काय घडत आहे? (ऐच्छिक)",
+    "descriptionPlaceholder": "थोडक्यात वर्णन",
+    "sent": "पाठवले — नियंत्रण कक्षाला कळवले आहे.",
+    "queued": "रांगेत — संपर्क मिळताच पाठवले जाईल.",
+    "failed": "पाठवण्यात अयशस्वी. कृपया पुन्हा प्रयत्न करा.",
+    "selectType": "घटनेचा प्रकार निवडा"
+  },
+  "connectivity": {
+    "cellular": "सेल्युलर",
+    "bleMesh": "बीएलई मेश",
+    "smsOnly": "फक्त एसएमएस",
+    "leadersOnChannel": "या मार्गावर शेवटचे दिसलेले प्रमुख",
+    "noChannelTelemetry": "अद्याप कोणतीही संपर्क माहिती नोंदवली नाही.",
+    "degradedZones": "कमकुवत संपर्क असलेले झोन",
+    "viewRoster": "प्रमुख यादी पहा",
+    "online": "ऑनलाइन",
+    "meshOnly": "फक्त मेश",
+    "offline": "ऑफलाइन"
+  },
+  "auth": {
+    "title": "वारीप्लस प्रमुख",
+    "phoneLabel": "फोन नंबर",
+    "phonePlaceholder": "१०-अंकी फोन नंबर",
+    "roleLabel": "मी आहे",
+    "leader": "प्रमुख",
+    "volunteer": "स्वयंसेवक",
+    "login": "लॉग इन करा",
+    "loginFailed": "लॉग इन करता आले नाही. कृपया नंबर तपासा व पुन्हा प्रयत्न करा."
+  },
+  "home": {
+    "yourZone": "तुमचा झोन",
+    "noZoneSet": "झोन निवडलेला नाही",
+    "setZone": "प्रोफाइलमध्ये झोन निवडा",
+    "meshStatus": "बीएलई मेश",
+    "meshRunning": "सुरू आहे",
+    "meshStopped": "बंद आहे",
+    "startMesh": "मेश सुरू करा",
+    "stopMesh": "मेश बंद करा",
+    "peersConnected": "{{count}} जोडलेले प्रमुख"
+  },
+  "flagAlerts": {
+    "title": "झोन इशारे",
+    "empty": "अद्याप कोणतेही इशारे नाहीत.",
+    "acknowledge": "मान्य करा",
+    "acknowledged": "मान्य केले"
+  },
+  "tasksScreen": {
+    "title": "कामे",
+    "empty": "अद्याप कोणतीही कामे नाहीत.",
+    "resourceType": "संसाधन",
+    "eta": "अपेक्षित वेळ",
+    "minutes": "{{count}} मिनिटे",
+    "markComplete": "पूर्ण म्हणून चिन्हांकित करा",
+    "completed": "पूर्ण झाले",
+    "noServerSync": "हे काम फक्त मेशद्वारे आले आहे; पूर्णता अद्याप सर्व्हरवर सिंक होत नाही."
+  },
+  "lostFoundScreen": {
+    "title": "हरवलेले/सापडलेले नोंदवा",
+    "nameLabel": "नाव (माहीत असल्यास)",
+    "ageLabel": "वय (माहीत असल्यास)",
+    "descriptionLabel": "वर्णन",
+    "descriptionPlaceholder": "कपडे, शेवटचे दिसलेले ठिकाण, इ.",
+    "submit": "सबमिट करा",
+    "requiresInternet": "हरवलेले व्यक्ती विभागासाठी इंटरनेट कनेक्शन आवश्यक आहे.",
+    "submitted": "अहवाल सबमिट झाला.",
+    "submitFailed": "सबमिट करता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+    "scanComingSoon": "क्यूआर स्कॅन — लवकरच येत आहे."
+  },
+  "profileScreen": {
+    "nicknameLabel": "टोपणनाव",
+    "nicknamePlaceholder": "जवळच्या प्रमुखांना मेशवर दिसेल",
+    "zoneLabel": "नियुक्त झोन",
+    "phoneLabel": "फोन",
+    "languageLabel": "भाषा",
+    "english": "English",
+    "marathi": "मराठी",
+    "logout": "लॉग आउट"
+  },
+  "tasksDetail": {
+    "title": "कामाचा तपशील",
+    "notFound": "काम सापडले नाही.",
+    "dispatchId": "रवाना क्रमांक",
+    "message": "संदेश"
+  }
+}

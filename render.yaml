@@ -1,4 +1,12 @@
 services:
+  # NOTE: apps/dashboard (Next.js) deploys to Vercel, not Render — set its
+  # NEXT_PUBLIC_API_URL/NEXT_PUBLIC_SOCKET_URL env vars there to point at
+  # wariplus-api's Render URL once deployed. Supabase migration is
+  # deliberately deferred (Render Postgres below stays the DB for now).
+  # apps/mobile (Expo) has no deploy target here or on Vercel — it's a local
+  # dev-client app for now; EAS Build + internal distribution is a future
+  # step once BLE hardware testing is validated.
+
   # ─── 1. PostgreSQL Database ──────────────────────────────────────
   - type: psql
     name: wariplus-db

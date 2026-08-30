@@ -450,6 +450,11 @@ model Incident {
 
   description String?
 
+  /// BLE mesh relay message UUID — dedup key when an incident is reported
+  /// via the BLE relay path (cellular down). Unique when non-null, same
+  /// NULL-not-compared semantics as CrowdObservation.bleMessageId.
+  bleMessageId String?
+
   // Timestamps
   resolvedAt DateTime?
   createdAt  DateTime  @default(now())
@@ -457,6 +462,7 @@ model Incident {
 
   dispatches Dispatch[]
 
+  @@unique([bleMessageId])
   @@index([zoneId, status])
   @@index([status, createdAt(sort: Desc)])
   @@index([type, severity])
