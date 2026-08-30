@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "WariPlus Leader",
+    "slug": "wariplus-leader",
+    "scheme": "wariplusleader",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.wariplus.mobile.dev",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "WariPlus needs Bluetooth to relay crowd safety alerts between Dindi leaders when there is no internet connection.",
+        "NSBluetoothPeripheralUsageDescription": "WariPlus needs Bluetooth to relay crowd safety alerts between Dindi leaders when there is no internet connection.",
+        "UIBackgroundModes": [
+          "bluetooth-central",
+          "bluetooth-peripheral"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.wariplus.mobile.dev",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#FAF7F1",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "react-native-ble-plx",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "./plugins/withBleMesh.js",
+        {
+          "bluetoothAlwaysPermission": "WariPlus needs Bluetooth to relay crowd safety alerts between Dindi leaders when there is no internet connection."
+        }
+      ],
+      "expo-splash-screen"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "edf50496-466e-4abc-8755-aed1ef6c6ad5"
+      }
+    },
+    "owner": "prathameshfuke"
+  }
+}

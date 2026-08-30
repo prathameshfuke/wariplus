@@ -1,10 +1,17 @@
 services:
-  # ─── 1. PostgreSQL Database ──────────────────────────────────────
-  - type: psql
-    name: wariplus-db
-    plan: starter # Use starter or standard for production; free for hackathon
+  # Everything runs on Render: ML service, API, worker, and the dashboard
+  # (as a plain Node web service, not Vercel). The database stays on
+  # Supabase (free tier) — DATABASE_URL below is set manually in Render's
+  # dashboard/env group, not provisioned here, since the Supabase project
+  # and its schema/migrations already exist independently of Render.
+  #
+  # apps/mobile (Expo) has no service entry — it's distributed as a built
+  # binary via EAS, not hosted. After wariplus-api deploys, rebuild the
+  # mobile app with EXPO_PUBLIC_API_URL/EXPO_PUBLIC_SOCKET_URL pointing at
+  # wariplus-api's public Render URL (a phone can never reach a URL that
+  # resolves to itself, like "localhost").
 
-  # ─── 2. Python FastAPI ML Service ────────────────────────────────
+  # ─── 1. Python FastAPI ML Service ────────────────────────────────
   - type: web
     name: wariplus-ml
     env: python
@@ -16,7 +23,7 @@ services:
       - key: PYTHON_VERSION
         value: 3.11.0
 
-  # ─── 3. Node API (Gateway) ───────────────────────────────────────
+  # ─── 2. Node API (Gateway) ───────────────────────────────────────
   - type: web
     name: wariplus-api
     env: node
@@ -28,15 +35,18 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: wariplus-db
-          property: connectionString
+        sync: false # set manually to the Supabase connection string (session pooler, for IPv4)
       - key: JWT_SECRET
         generateValue: true
+      - key: DEV_AUTH_BYPASS
+        value: "false" # must stay false in production — see services/api/src/middleware/auth.ts
       - key: SOCKET_CORS_ORIGINS
-        value: "*" # Update to frontend URL in production
+        fromService:
+          type: web
+          name: wariplus-dashboard
+          envVarKey: RENDER_EXTERNAL_URL
 
-  # ─── 4. Node Predictive Worker ───────────────────────────────────
+  # ─── 3. Node Predictive Worker ───────────────────────────────────
   - type: worker
     name: wariplus-worker
     env: node
@@ -47,9 +57,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: wariplus-db
-          property: connectionString
+        sync: false # same Supabase connection string as wariplus-api
       - key: ML_SERVICE_URL
         fromService:
           type: web
@@ -59,3 +67,24 @@ services:
         value: "60000"
       - key: ML_REQUEST_TIMEOUT_MS
         value: "5000"
+
+  # ─── 4. Dashboard (Next.js, as a Node web service) ───────────────
+  - type: web
+    name: wariplus-dashboard
+    env: node
+    plan: starter
+    buildCommand: "npm install && npm run build --workspace=apps/dashboard"
+    startCommand: "npm start --workspace=apps/dashboard -- -p $PORT"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: wariplus-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: NEXT_PUBLIC_SOCKET_URL
+        fromService:
+          type: web
+          name: wariplus-api
+          envVarKey: RENDER_EXTERNAL_URL

@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { prisma } from '../config/prisma';
 import { authenticate, authorize } from '../middleware/auth';
 import { validate } from '../middleware/validate';
-import { incidentCreateSchema, incidentPatchSchema } from '../schemas';
+import { incidentCreateSchema, incidentPatchSchema, bleIncidentSyncSchema } from '../schemas';
 import { io } from '../socket';
 import { Events } from '@wariplus/event-contracts';
 
@@ -25,6 +25,34 @@ router.post('/', validate(incidentCreateSchema), async (req, res, next) => {
     });
     
     res.status(201).json({ data: incident });
+  } catch(e) { next(e); }
+});
+
+// BLE-relayed emergency incidents (mesh relay when cellular is down),
+// mirroring the observations '/ble-sync' route: batch insert with per-item
+// dedup by bleMessageId, reporterId set from the authenticated leader.
+router.post('/ble-sync', authorize('LEADER'), validate(bleIncidentSyncSchema), async (req, res, next) => {
+  try {
+    const leader = await prisma.leader.findUnique({ where: { userId: req.user!.id } });
+    const reporterId = leader?.id ?? null;
+
+    let synced = 0;
+    for (const data of req.body.incidents) {
+      if (data.bleMessageId) {
+        const existing = await prisma.incident.findUnique({ where: { bleMessageId: data.bleMessageId } });
+        if (existing) continue;
+      }
+
+      const incident = await prisma.incident.create({ data: { ...data, reporterId } });
+
+      io.to('admin').to(`zone:${incident.zoneId}`).emit(Events.INCIDENT_NEW, {
+        incidentId: incident.id, zoneId: incident.zoneId, type: incident.type, severity: incident.severity,
+        description: incident.description, createdAt: incident.createdAt.toISOString()
+      });
+
+      synced++;
+    }
+    res.json({ data: { syncedCount: synced } });
   } catch(e) { next(e); }
 });
 

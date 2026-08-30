@@ -1,0 +1,14 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@wariplus/design-tokens": ["../../packages/design-tokens/src/index.ts"],
+      "@wariplus/i18n": ["../../packages/i18n/src/index.ts"],
+      "@wariplus/shared-types": ["../../packages/shared-types/src/index.ts"],
+      "@wariplus/event-contracts": ["../../packages/event-contracts/src/index.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["node_modules"]
+}

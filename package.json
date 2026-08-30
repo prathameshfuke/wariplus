@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "dev:dashboard": "npm run dev --workspace=apps/dashboard",
+    "dev:mobile": "npm run start --workspace=apps/mobile",
     "dev:api": "npm run dev --workspace=services/api",
     "dev:worker": "npm run dev --workspace=services/worker",
     "dev:ml": "cd services/ml-service && source venv/bin/activate && uvicorn main:app --reload --port 8000",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "patch-package": "^8.0.1",
     "prisma": "^5.22.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",

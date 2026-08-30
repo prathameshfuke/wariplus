@@ -1,10 +1,12 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  presets: [require('@wariplus/design-tokens/tailwind-preset')],
   content: [
     './src/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
+      // TODO: remove legacy palette below once components are migrated to design tokens (see WS-1)
       colors: {
         primary: {
           DEFAULT: '#fa520f',
@@ -59,18 +61,19 @@ module.exports = {
           danger: '#dc2626',
         }
       },
+      // NOTE: 'sm'/'md'/'lg' intentionally omitted here — they now come from
+      // the @wariplus/design-tokens preset's operationalRadius scale above.
+      // 'xs'/'xl'/'xxl' are kept for existing components that still use them.
       borderRadius: {
         'xs': '4px',
-        'sm': '6px',
-        'md': '8px',
-        'lg': '12px',
         'xl': '16px',
         'xxl': '20px',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         serif: ['"PP Editorial Old"', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        // NOTE: 'mono' intentionally omitted here — it now comes from the
+        // @wariplus/design-tokens preset (DM Mono / IBM Plex Mono).
       },
       backgroundImage: {
         'sunset-stripe': 'linear-gradient(90deg, #fa520f 0%, #ff8105 30%, #ffa110 60%, #ffd900 85%, #fff8e0 100%)',

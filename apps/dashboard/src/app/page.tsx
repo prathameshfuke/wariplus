@@ -33,9 +33,11 @@ import { DindisList } from '../components/DindisList';
 import { EmergencyModal } from '../components/EmergencyModal';
 import { DispatchModal } from '../components/DispatchModal';
 import { Events } from '@wariplus/event-contracts';
-import { AlertTriangle, Flame, Bell, X, CheckCircle } from 'lucide-react';
+import { AlertTriangle, Flame, X, CheckCircle, Users, Ambulance } from 'lucide-react';
+import { useTranslation } from '@wariplus/i18n';
 
 export default function DashboardPage() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<DashboardTab>('map');
   const [zones, setZones] = useState<ZoneState[]>([]);
   const [incidents, setIncidents] = useState<Incident[]>([]);
@@ -71,9 +73,6 @@ export default function DashboardPage() {
       ]);
 
       setZones(z);
-      if (!selectedZone && z.length > 0) {
-        setSelectedZone(z[0]);
-      }
       setIncidents(inc);
       setResources(r);
       setDispatches(d);
@@ -85,7 +84,7 @@ export default function DashboardPage() {
     } catch (e) {
       console.error('Error fetching initial dashboard telemetry', e);
     }
-  }, [selectedZone]);
+  }, []);
 
   useEffect(() => {
     loadAllData();
@@ -116,8 +115,8 @@ export default function DashboardPage() {
     const handleZoneAlert = (data: any) => {
       recordEvent('zone:alert');
       setActiveAlertToast({
-        title: `धोका इशारा • ZONE ${data.zoneId} PREDICTED BREACH`,
-        message: data.message || '15-minute crowd density predicted to exceed safe physical limit.',
+        title: t('toast.zoneBreachTitle', { zoneId: data.zoneId }),
+        message: data.message || t('toast.zoneBreachMessage'),
         type: data.predictedStatus === 'DANGER' ? 'DANGER' : 'WARNING'
       });
       loadAllData();
@@ -126,8 +125,8 @@ export default function DashboardPage() {
     const handleIncidentNew = (data: any) => {
       recordEvent('incident:new');
       setActiveAlertToast({
-        title: `नवीन आणीबाणी • NEW ${data.type} INCIDENT`,
-        message: data.description || 'Emergency reported by field leader.',
+        title: t('toast.newIncidentTitle', { type: data.type }),
+        message: data.description || t('toast.newIncidentMessage'),
         type: 'DANGER'
       });
       loadAllData();
@@ -146,8 +145,8 @@ export default function DashboardPage() {
     const handleLostFoundMatch = (data: any) => {
       recordEvent('lostfound:match');
       setActiveAlertToast({
-        title: 'भाविक सापडले • BLE WRISTBAND MATCH',
-        message: `Wristband ID ${data.bleTag} matched nearby scanner!`,
+        title: t('toast.wristbandMatchTitle'),
+        message: t('toast.wristbandMatchMessage', { tag: data.bleTag }),
         type: 'MATCH'
       });
       loadAllData();
@@ -187,8 +186,8 @@ export default function DashboardPage() {
         observedAt: new Date().toISOString()
       });
       setActiveAlertToast({
-        title: 'गर्दी वाढवली (Surge Injected)',
-        message: 'Injected 3.8 people/m² density into zone. Background worker will trigger ML forecast & alert.',
+        title: t('toast.surgeInjectedTitle'),
+        message: t('toast.surgeInjectedMessage'),
         type: 'WARNING'
       });
       loadAllData();
@@ -215,10 +214,10 @@ export default function DashboardPage() {
       {activeAlertToast && (
         <div className={`px-4 py-3 text-xs flex items-center justify-between shadow-md transition-all sticky top-0 z-50 ${
           activeAlertToast.type === 'DANGER'
-            ? 'bg-red-600 text-white'
+            ? 'bg-rust text-white'
             : activeAlertToast.type === 'MATCH'
-              ? 'bg-emerald-600 text-white'
-              : 'bg-sunshine-700 text-ink font-bold'
+              ? 'bg-sage text-white'
+              : 'bg-apricot text-burnt font-bold'
         }`}>
           <div className="flex items-center space-x-2 max-w-5xl mx-auto w-full">
             {activeAlertToast.type === 'DANGER' ? (
@@ -250,6 +249,55 @@ export default function DashboardPage() {
       <div className="max-w-7xl mx-auto px-4 py-5">
         {activeTab === 'map' && (
           <div className="space-y-6">
+            {/* Asymmetric hero + utility docket */}
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_minmax(220px,280px)] gap-4">
+              {(() => {
+                const dangerZone = zones.find(z => z.status === 'DANGER') || zones.find(z => z.predictedStatus === 'DANGER');
+                return (
+                  <div className={`rounded-xl p-6 border shadow-soft flex flex-col justify-center ${
+                    dangerZone ? 'bg-rust/5 border-rust/30' : 'bg-paper border-clay'
+                  }`}>
+                    <h2 className="font-display text-2xl md:text-3xl text-ink leading-tight">
+                      {dangerZone
+                        ? t('hero.zoneAttention', { name: dangerZone.name })
+                        : t('hero.allSafe')}
+                    </h2>
+                    <p className="text-sm text-charcoal mt-2 max-w-lg">
+                      {dangerZone ? t('hero.zoneAttentionSub') : t('hero.allSafeSub')}
+                    </p>
+                  </div>
+                );
+              })()}
+
+              <div className="flex flex-col gap-2.5">
+                <div className="bg-paper border border-clay rounded-lg p-3 flex items-center gap-3">
+                  <Users className="w-4 h-4 text-blueGray shrink-0" />
+                  <div>
+                    <div className="text-[11px] text-charcoal">{t('hero.leaders')}</div>
+                    <div className="text-lg font-bold text-ink font-mono leading-tight">{stats.activeLeaders}</div>
+                  </div>
+                </div>
+
+                <div className={`rounded-lg p-3 flex items-center gap-3 border ${
+                  stats.openIncidents > 0 ? 'bg-rust/10 border-rust/30' : 'bg-paper border-clay'
+                }`}>
+                  <AlertTriangle className={`w-4 h-4 shrink-0 ${stats.openIncidents > 0 ? 'text-rust' : 'text-stone'}`} />
+                  <div>
+                    <div className={`text-[11px] ${stats.openIncidents > 0 ? 'text-rust' : 'text-charcoal'}`}>{t('hero.openIncidents')}</div>
+                    <div className={`text-lg font-bold font-mono leading-tight ${stats.openIncidents > 0 ? 'text-rust' : 'text-ink'}`}>{stats.openIncidents}</div>
+                  </div>
+                </div>
+
+                <div className="bg-paper border border-clay rounded-lg p-3 flex items-center gap-3">
+                  <Ambulance className="w-4 h-4 text-sage shrink-0" />
+                  <div>
+                    <div className="text-[11px] text-charcoal">{t('hero.ambulances')}</div>
+                    <div className="text-lg font-bold text-ink font-mono leading-tight">{stats.availableAmbulances}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <LiveRouteMap
               zones={zones}
               selectedZone={selectedZone}
@@ -301,6 +349,7 @@ export default function DashboardPage() {
             leaders={leaders}
             zones={zones}
             connectivityEvents={connectivityEvents}
+            onViewRoster={() => setActiveTab('dindis')}
           />
         )}
 
