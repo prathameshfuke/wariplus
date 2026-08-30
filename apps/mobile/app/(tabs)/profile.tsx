@@ -6,6 +6,7 @@ import { useTranslationNative } from '@wariplus/i18n';
 import { i18nStorageAdapter } from '../../src/lib/i18nStorageAdapter';
 import { getNickname, setNickname, getZoneCode, setZoneCode, ZONE_CODES, type ZoneCode } from '../../src/lib/profileStore';
 import { getPhone, clearSession } from '../../src/lib/authStore';
+import { setDemoMode } from '../../src/lib/demoMode';
 import { router } from 'expo-router';
 
 export default function ProfileScreen() {
@@ -31,6 +32,7 @@ export default function ProfileScreen() {
 
   const handleLogout = async () => {
     await clearSession();
+    await setDemoMode(false);
     router.replace('/login');
   };
 

@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_LOCALE, getTranslator, isSupportedLocale, Locale, TranslateFn } from './core';
 
 /**
- * Native default locale is Marathi-first: apps/mobile targets a
- * non-technical field audience (dindi leaders, volunteers) for whom
- * Marathi is the natural default, unlike the web dashboard (operator/
- * control-room audience) which defaults to English.
+ * Native default locale is English, with Marathi available as an explicit
+ * toggle (see apps/mobile/app/(tabs)/profile.tsx's language picker). This
+ * matches the web dashboard's default and was set explicitly by product
+ * decision — an earlier iteration defaulted to Marathi for the
+ * non-technical field audience, but was changed back to English-first.
  */
-export const NATIVE_DEFAULT_LOCALE: Locale = 'mr';
+export const NATIVE_DEFAULT_LOCALE: Locale = 'en';
 
 const STORAGE_KEY = 'wariplus.locale';
 

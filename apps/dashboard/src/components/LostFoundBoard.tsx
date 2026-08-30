@@ -2,16 +2,15 @@
 
 import React, { useState } from 'react';
 import { LostFoundCase, createLostFoundCase, patchLostFoundStatus, ZoneState } from '../lib/api';
-import { 
-  Search, 
-  UserCheck, 
-  UserX, 
-  Radio, 
-  Plus, 
-  MapPin, 
-  CheckCircle2, 
-  Tag 
+import {
+  Search,
+  UserCheck,
+  MapPin,
+  CheckCircle2,
+  Tag,
+  Plus
 } from 'lucide-react';
+import { useTranslation } from '@wariplus/i18n';
 
 interface LostFoundBoardProps {
   cases: LostFoundCase[];
@@ -24,6 +23,7 @@ export const LostFoundBoard: React.FC<LostFoundBoardProps> = ({
   zones,
   onRefresh
 }) => {
+  const { t } = useTranslation();
   const [showAddModal, setShowAddModal] = useState(false);
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
@@ -68,31 +68,30 @@ export const LostFoundBoard: React.FC<LostFoundBoardProps> = ({
   };
 
   const openCases = cases.filter(c => c.status === 'OPEN');
-  const foundCases = cases.filter(c => c.status !== 'OPEN');
 
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-canvas p-3.5 rounded-xl border border-hairline shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-paper p-3.5 rounded-xl border border-clay shadow-soft">
         <div>
           <h2 className="text-base font-bold text-ink flex items-center gap-2">
-            <Search className="w-4 h-4 text-primary" />
-            <span>हरवलेले व सापडलेले भाविक कक्ष • Lost & Found Pilgrim Center</span>
-            <span className="text-xs bg-primary/10 text-primary font-bold px-2 py-0.5 rounded-full font-mono">
-              {openCases.length} Active Cases
+            <Search className="w-4 h-4 text-ember" />
+            <span>{t('lostFound.sectionTitle')}</span>
+            <span className="text-xs bg-ember/10 text-ember font-bold px-2 py-0.5 rounded-full font-mono">
+              {openCases.length} {t('lostFound.activeCases')}
             </span>
           </h2>
-          <p className="text-xs text-steel">
-            Pilgrim tracing assistance combining ground volunteer reports and BLE smart wristband tag scanning.
+          <p className="text-xs text-charcoal">
+            {t('lostFound.subtitle')}
           </p>
         </div>
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="bg-primary hover:bg-primary-deep text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow-xs transition-colors flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto"
+          className="bg-ember hover:bg-burnt text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow-soft transition-colors flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>नवीन हरवलेल्या व्यक्तीची नोंद (Report Case)</span>
+          <span>{t('lostFound.reportCase')}</span>
         </button>
       </div>
 
@@ -105,50 +104,50 @@ export const LostFoundBoard: React.FC<LostFoundBoardProps> = ({
           return (
             <div
               key={c.id}
-              className={`rounded-xl p-4 border transition-all ${
+              className={`animate-card-enter rounded-xl p-4 border transition-all ${
                 isFound
-                  ? 'bg-emerald-50/40 border-emerald-300'
+                  ? 'bg-sage/10 border-sage/40'
                   : isClosed
-                    ? 'bg-zinc-50 border-hairline opacity-75'
-                    : 'bg-canvas border-hairline hover:border-beige-deep shadow-xs'
+                    ? 'bg-cream border-clay opacity-75'
+                    : 'bg-paper border-clay hover:border-stone shadow-soft'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h4 className="text-sm font-bold text-ink flex items-center gap-2">
-                    <span>{c.name || 'नाव नोंदवले नाही (Name Unknown)'}</span>
-                    {c.age && <span className="text-xs text-steel font-normal">({c.age} वर्षे)</span>}
+                    <span>{c.name || t('lostFound.nameUnknown')}</span>
+                    {c.age && <span className="text-xs text-charcoal font-normal">({c.age} {t('lostFound.years')})</span>}
                   </h4>
-                  <div className="text-[11px] text-steel flex items-center gap-1 mt-0.5">
-                    <MapPin className="w-3 h-3 text-steel" />
-                    <span>{c.zone?.name || (c.zoneId ? `Zone ${c.zoneId}` : 'Unknown Location')}</span>
+                  <div className="text-[11px] text-charcoal flex items-center gap-1 mt-0.5">
+                    <MapPin className="w-3 h-3 text-stone" />
+                    <span>{c.zone?.name || (c.zoneId ? `Zone ${c.zoneId}` : t('lostFound.unknownLocation'))}</span>
                   </div>
                 </div>
 
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                   isFound
-                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                    ? 'bg-sage/15 text-sage border border-sage/40'
                     : isClosed
-                      ? 'bg-zinc-200 text-zinc-700'
-                      : 'bg-amber-100 text-amber-900 border border-amber-300'
+                      ? 'bg-stone/15 text-charcoal'
+                      : 'bg-apricot text-burnt border border-burnt/30'
                 }`}>
                   {c.status}
                 </span>
               </div>
 
-              <p className="text-xs text-ink mt-2.5 bg-surface p-2.5 rounded-md border border-hairline-soft">
+              <p className="text-xs text-ink mt-2.5 bg-cream p-2.5 rounded-md border border-clay">
                 {c.description}
               </p>
 
               {c.bleTag && (
-                <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-primary font-mono bg-cream px-2 py-1 rounded border border-beige-deep">
+                <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-ember font-mono bg-cream px-2 py-1 rounded border border-clay">
                   <Tag className="w-3 h-3" />
-                  <span>BLE Wristband ID: <strong>{c.bleTag}</strong></span>
+                  <span>{t('lostFound.wristbandId')}: <strong>{c.bleTag}</strong></span>
                 </div>
               )}
 
-              <div className="mt-3 pt-2.5 border-t border-hairline-soft flex items-center justify-between">
-                <span className="text-[10px] text-steel font-mono">
+              <div className="mt-3 pt-2.5 border-t border-clay flex items-center justify-between">
+                <span className="text-[10px] text-stone font-mono">
                   {new Date(c.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                 </span>
 
@@ -156,18 +155,18 @@ export const LostFoundBoard: React.FC<LostFoundBoardProps> = ({
                   {c.status === 'OPEN' && (
                     <button
                       onClick={() => handleStatusChange(c.id, 'FOUND')}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded transition-colors flex items-center gap-1"
+                      className="bg-sage hover:bg-sage/80 text-white text-[11px] font-semibold px-2.5 py-1 rounded transition-colors flex items-center gap-1"
                     >
                       <UserCheck className="w-3 h-3" />
-                      <span>सापडले (Found)</span>
+                      <span>{t('lostFound.found')}</span>
                     </button>
                   )}
                   {c.status === 'FOUND' && (
                     <button
                       onClick={() => handleStatusChange(c.id, 'CLOSED')}
-                      className="bg-zinc-700 hover:bg-zinc-800 text-white text-[11px] font-medium px-2 py-1 rounded"
+                      className="bg-ink hover:bg-charcoal text-white text-[11px] font-medium px-2 py-1 rounded"
                     >
-                      Close Case
+                      {t('lostFound.closeCase')}
                     </button>
                   )}
                 </div>
@@ -177,9 +176,9 @@ export const LostFoundBoard: React.FC<LostFoundBoardProps> = ({
         })}
 
         {cases.length === 0 && (
-          <div className="col-span-full py-8 text-center text-steel bg-canvas rounded-xl border border-dashed border-hairline">
-            <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto mb-1" />
-            <p className="text-sm font-medium text-ink">कोणतीही हरवल्याची नोंद नाही • No Missing Persons Reported</p>
+          <div className="col-span-full py-8 text-center text-charcoal bg-paper rounded-xl border border-dashed border-clay">
+            <CheckCircle2 className="w-6 h-6 text-sage mx-auto mb-1" />
+            <p className="text-sm font-medium text-ink">{t('lostFound.noCasesTitle')}</p>
           </div>
         )}
       </div>
@@ -187,44 +186,44 @@ export const LostFoundBoard: React.FC<LostFoundBoardProps> = ({
       {/* Add Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-canvas border border-beige-deep rounded-xl p-5 max-w-md w-full shadow-xl">
+          <div className="bg-paper border border-clay rounded-xl p-5 max-w-md w-full shadow-soft">
             <h3 className="text-base font-bold text-ink mb-1">
-              हरवलेल्या व्यक्तीची नोंद • Report Missing Person
+              {t('lostFound.modalTitle')}
             </h3>
-            <p className="text-xs text-steel mb-4">
-              Enter physical description and optional BLE wristband identifier for automated mesh proximity alerts.
+            <p className="text-xs text-charcoal mb-4">
+              {t('lostFound.modalSubtitle')}
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-3 text-xs">
               <div>
-                <label className="font-semibold text-ink block mb-1">व्यक्तीचे नाव (Pilgrim Name)</label>
+                <label className="font-semibold text-ink block mb-1">{t('lostFound.pilgrimName')}</label>
                 <input
                   type="text"
-                  placeholder="उदा. तुकाराम कदम (Tukaram Kadam)"
+                  placeholder={t('lostFound.pilgrimNamePlaceholder')}
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full p-2 border border-hairline-strong rounded-md text-xs focus:border-primary outline-hidden"
+                  className="w-full p-2 border border-clay rounded-md text-xs focus:border-ember outline-hidden"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-semibold text-ink block mb-1">वय (Age)</label>
+                  <label className="font-semibold text-ink block mb-1">{t('lostFound.age')}</label>
                   <input
                     type="number"
-                    placeholder="उदा. 68"
+                    placeholder={t('lostFound.agePlaceholder')}
                     value={age}
                     onChange={e => setAge(e.target.value)}
-                    className="w-full p-2 border border-hairline-strong rounded-md text-xs focus:border-primary outline-hidden"
+                    className="w-full p-2 border border-clay rounded-md text-xs focus:border-ember outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-ink block mb-1">झोन (Last Seen Zone)</label>
+                  <label className="font-semibold text-ink block mb-1">{t('lostFound.lastSeenZone')}</label>
                   <select
                     value={zoneId}
                     onChange={e => setZoneId(e.target.value)}
-                    className="w-full p-2 border border-hairline-strong rounded-md text-xs focus:border-primary outline-hidden bg-canvas"
+                    className="w-full p-2 border border-clay rounded-md text-xs focus:border-ember outline-hidden bg-paper"
                   >
                     {zones.map(z => (
                       <option key={z.zoneId} value={z.zoneId}>
@@ -236,42 +235,42 @@ export const LostFoundBoard: React.FC<LostFoundBoardProps> = ({
               </div>
 
               <div>
-                <label className="font-semibold text-ink block mb-1">शारीरिक वर्णन व कपडे (Description & Clothing) *</label>
+                <label className="font-semibold text-ink block mb-1">{t('lostFound.descLabel')} *</label>
                 <textarea
                   required
                   rows={3}
-                  placeholder="उदा. पांढरा कुर्ता, भगवी टोपी, खांद्यावर टाळ, वृद्ध गृहस्थ"
+                  placeholder={t('lostFound.descPlaceholder')}
                   value={description}
                   onChange={e => setDescription(e.target.value)}
-                  className="w-full p-2 border border-hairline-strong rounded-md text-xs focus:border-primary outline-hidden"
+                  className="w-full p-2 border border-clay rounded-md text-xs focus:border-ember outline-hidden"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-ink block mb-1">BLE रिस्टबँड टॅग (Wristband Tag ID - Optional)</label>
+                <label className="font-semibold text-ink block mb-1">{t('lostFound.wristbandTag')}</label>
                 <input
                   type="text"
-                  placeholder="उदा. WARI-TAG-9921"
+                  placeholder={t('lostFound.wristbandPlaceholder')}
                   value={bleTag}
                   onChange={e => setBleTag(e.target.value)}
-                  className="w-full p-2 border border-hairline-strong rounded-md text-xs font-mono focus:border-primary outline-hidden"
+                  className="w-full p-2 border border-clay rounded-md text-xs font-mono focus:border-ember outline-hidden"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-hairline-soft">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-clay">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3 py-1.5 rounded-md border border-hairline text-steel hover:bg-surface"
+                  className="px-3 py-1.5 rounded-md border border-clay text-charcoal hover:bg-cream"
                 >
-                  रद्द करा (Cancel)
+                  {t('lostFound.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-primary hover:bg-primary-deep text-white font-semibold px-4 py-1.5 rounded-md shadow-xs"
+                  className="bg-ember hover:bg-burnt text-white font-semibold px-4 py-1.5 rounded-md shadow-soft"
                 >
-                  {isSubmitting ? 'नोंद होत आहे...' : 'नोंद करा (Submit Report)'}
+                  {isSubmitting ? t('lostFound.submitting') : t('lostFound.submitReport')}
                 </button>
               </div>
             </form>

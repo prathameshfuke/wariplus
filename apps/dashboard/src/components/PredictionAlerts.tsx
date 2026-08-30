@@ -8,6 +8,7 @@ import {
   Activity,
   ShieldCheck
 } from 'lucide-react';
+import { useTranslation } from '@wariplus/i18n';
 
 interface PredictionAlertsProps {
   predictions: PredictionRecord[];
@@ -22,6 +23,7 @@ export const PredictionAlerts: React.FC<PredictionAlertsProps> = ({
   zones,
   onSelectZone
 }) => {
+  const { t } = useTranslation();
   // Most recent prediction per zone, ranked by severity then magnitude of predicted change
   const rankedForecasts = useMemo(() => {
     const latestByZone = new Map<string, PredictionRecord>();
@@ -47,18 +49,19 @@ export const PredictionAlerts: React.FC<PredictionAlertsProps> = ({
         <div className="flex items-center justify-between border-b border-clay pb-2 mb-3">
           <h3 className="text-sm font-bold text-ink flex items-center gap-2">
             <Activity className="w-4 h-4 text-ember" />
-            <span>भाकीत स्थिती बदल • Predicted Status Changes</span>
+            <span>{t('predictions.sectionTitle')}</span>
           </h3>
           <span className="text-xs bg-clay text-ink font-mono font-bold px-2 py-0.5 rounded-full">
-            {rankedForecasts.length} FORWARD-LOOKING
+            {rankedForecasts.length} {t('predictions.forwardLooking').toUpperCase()}
           </span>
         </div>
 
         {rankedForecasts.length === 0 ? (
           <div className="py-8 text-center">
             <ShieldCheck className="w-6 h-6 text-sage mx-auto mb-2" />
-            <p className="text-xs text-charcoal">
-              सर्व झोन सुरक्षित मर्यादेत आहेत • No predicted status changes across any zone right now.
+            <p className="text-xs font-semibold text-ink">{t('predictions.allSafeTitle')}</p>
+            <p className="text-xs text-charcoal mt-1">
+              {t('predictions.allSafeSub')}
             </p>
           </div>
         ) : (
@@ -92,7 +95,11 @@ export const PredictionAlerts: React.FC<PredictionAlertsProps> = ({
                           <AlertTriangle className="w-3.5 h-3.5 text-burnt" />
                         )}
                         <span>
-                          {pred.zone?.name || zone?.name || pred.zoneId.slice(0, 6)} likely {pred.predictedStatus} in ~{pred.forecastHorizonMin}m
+                          {t('predictions.likelyIn', {
+                            zone: pred.zone?.name || zone?.name || pred.zoneId.slice(0, 6),
+                            status: pred.predictedStatus,
+                            minutes: String(pred.forecastHorizonMin),
+                          })}
                         </span>
                       </div>
                       <div className="text-[11px] text-charcoal font-mono mt-0.5">
@@ -104,7 +111,7 @@ export const PredictionAlerts: React.FC<PredictionAlertsProps> = ({
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     isHighConfidence ? 'bg-sage/10 text-sage' : 'bg-stone/15 text-charcoal'
                   }`}>
-                    {isHighConfidence ? 'HIGH CONFIDENCE' : 'MODERATE CONFIDENCE'}
+                    {isHighConfidence ? t('predictions.highConfidence') : t('predictions.moderateConfidence')}
                   </span>
                 </div>
               );

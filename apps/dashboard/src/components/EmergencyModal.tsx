@@ -2,15 +2,16 @@
 
 import React, { useState } from 'react';
 import { ZoneState, createIncident } from '../lib/api';
-import { 
-  AlertTriangle, 
-  HeartPulse, 
-  Flame, 
-  UserX, 
-  ShieldAlert, 
-  X, 
-  Send 
+import {
+  AlertTriangle,
+  HeartPulse,
+  Flame,
+  UserX,
+  ShieldAlert,
+  X,
+  Send
 } from 'lucide-react';
+import { useTranslation } from '@wariplus/i18n';
 
 interface EmergencyModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
   zones,
   onSuccess
 }) => {
+  const { t } = useTranslation();
   const [type, setType] = useState<'MEDICAL' | 'STAMPEDE' | 'FIRE' | 'MISSING_PERSON' | 'ALTERCATION' | 'OTHER'>('MEDICAL');
   const [severity, setSeverity] = useState<'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'>('HIGH');
   const [zoneId, setZoneId] = useState(zones[0]?.zoneId || '');
@@ -54,26 +56,26 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
   };
 
   const types = [
-    { id: 'MEDICAL', label: 'वैद्यकीय आणीबाणी (Medical)', icon: <HeartPulse className="w-4 h-4 text-red-600" /> },
-    { id: 'STAMPEDE', label: 'गर्दी चेंगराचेंगरी (Stampede / Crush)', icon: <AlertTriangle className="w-4 h-4 text-primary" /> },
-    { id: 'FIRE', label: 'आग / दुर्घटना (Fire / Hazard)', icon: <Flame className="w-4 h-4 text-amber-600" /> },
-    { id: 'MISSING_PERSON', label: 'हरवलेला भाविक (Missing Person)', icon: <UserX className="w-4 h-4 text-blue-600" /> },
-    { id: 'ALTERCATION', label: 'वाद / तणाव (Altercation)', icon: <ShieldAlert className="w-4 h-4 text-purple-600" /> },
-    { id: 'OTHER', label: 'इतर आपत्कालीन घटना (Other)', icon: <AlertTriangle className="w-4 h-4 text-zinc-600" /> },
+    { id: 'MEDICAL', label: t('emergency.medical'), icon: <HeartPulse className="w-4 h-4 text-rust" /> },
+    { id: 'STAMPEDE', label: t('emergency.stampede'), icon: <AlertTriangle className="w-4 h-4 text-ember" /> },
+    { id: 'FIRE', label: t('emergency.fire'), icon: <Flame className="w-4 h-4 text-burnt" /> },
+    { id: 'MISSING_PERSON', label: t('emergency.missingPerson'), icon: <UserX className="w-4 h-4 text-blueGray" /> },
+    { id: 'ALTERCATION', label: t('emergency.altercation'), icon: <ShieldAlert className="w-4 h-4 text-blueGray" /> },
+    { id: 'OTHER', label: t('emergency.other'), icon: <AlertTriangle className="w-4 h-4 text-blueGray" /> },
   ] as const;
 
   return (
     <div className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-      <div className="bg-canvas border-2 border-red-500 rounded-xl p-5 max-w-lg w-full shadow-2xl">
+      <div className="bg-paper border-2 border-rust rounded-xl p-5 max-w-lg w-full shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-hairline-soft pb-3 mb-4">
-          <div className="flex items-center space-x-2 text-red-600">
+        <div className="flex items-center justify-between border-b border-clay pb-3 mb-4">
+          <div className="flex items-center space-x-2 text-rust">
             <AlertTriangle className="w-5 h-5 animate-bounce" />
             <h3 className="text-base font-bold text-ink">
-              तातडीची आपत्कालीन नोंद • Fast Emergency Dispatch Report
+              {t('emergencyModal.title')}
             </h3>
           </div>
-          <button onClick={onClose} className="text-steel hover:text-ink">
+          <button onClick={onClose} className="text-charcoal hover:text-ink">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -81,21 +83,21 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           {/* Incident Type Grid */}
           <div>
-            <label className="font-bold text-ink block mb-1.5">घटनेचा प्रकार (Incident Type) *</label>
+            <label className="font-bold text-ink block mb-1.5">{t('emergencyModal.incidentType')} *</label>
             <div className="grid grid-cols-2 gap-2">
-              {types.map(t => (
+              {types.map(inc => (
                 <button
                   type="button"
-                  key={t.id}
-                  onClick={() => setType(t.id)}
+                  key={inc.id}
+                  onClick={() => setType(inc.id)}
                   className={`p-2.5 rounded-lg border text-left flex items-center space-x-2 transition-all ${
-                    type === t.id
-                      ? 'border-primary bg-cream-light font-bold text-ink ring-2 ring-primary/20'
-                      : 'border-hairline bg-surface hover:bg-canvas text-steel'
+                    type === inc.id
+                      ? 'border-ember bg-apricot/30 font-bold text-ink ring-2 ring-ember/20'
+                      : 'border-clay bg-cream hover:bg-paper text-charcoal'
                   }`}
                 >
-                  {t.icon}
-                  <span className="truncate">{t.label}</span>
+                  {inc.icon}
+                  <span className="truncate">{inc.label}</span>
                 </button>
               ))}
             </div>
@@ -103,7 +105,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
 
           {/* Severity Select */}
           <div>
-            <label className="font-bold text-ink block mb-1.5">तीव्रता पातळी (Severity Level) *</label>
+            <label className="font-bold text-ink block mb-1.5">{t('emergencyModal.severityLevel')} *</label>
             <div className="grid grid-cols-4 gap-2">
               {(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] as const).map(sev => (
                 <button
@@ -113,11 +115,11 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
                   className={`py-2 rounded-md font-bold text-center border transition-all ${
                     severity === sev
                       ? sev === 'CRITICAL'
-                        ? 'bg-red-600 text-white border-red-700 shadow-sm'
+                        ? 'bg-rust text-white border-rust shadow-sm'
                         : sev === 'HIGH'
-                          ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
-                          : 'bg-primary text-white border-primary-deep'
-                      : 'bg-surface text-steel border-hairline hover:bg-canvas'
+                          ? 'bg-burnt text-white border-burnt shadow-sm'
+                          : 'bg-ember text-white border-burnt'
+                      : 'bg-cream text-charcoal border-clay hover:bg-paper'
                   }`}
                 >
                   {sev}
@@ -128,15 +130,15 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
 
           {/* Zone Selector */}
           <div>
-            <label className="font-bold text-ink block mb-1">स्थान / झोन (Location Zone) *</label>
+            <label className="font-bold text-ink block mb-1">{t('emergencyModal.locationZone')} *</label>
             <select
               value={zoneId}
               onChange={e => setZoneId(e.target.value)}
-              className="w-full p-2.5 border border-hairline-strong rounded-md text-xs font-semibold focus:border-primary outline-hidden bg-canvas"
+              className="w-full p-2.5 border border-clay rounded-md text-xs font-semibold focus:border-ember outline-hidden bg-paper"
             >
               {zones.map(z => (
                 <option key={z.zoneId} value={z.zoneId}>
-                  झोन {z.code}: {z.name} (क्षमता: {z.safeCapacity.toLocaleString()})
+                  {t('map.zone')} {z.code}: {z.name} ({t('map.safeCapacity')}: {z.safeCapacity.toLocaleString()})
                 </option>
               ))}
             </select>
@@ -144,32 +146,32 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
 
           {/* Description */}
           <div>
-            <label className="font-bold text-ink block mb-1">तपशील व परिस्थिती (Description & Field Details)</label>
+            <label className="font-bold text-ink block mb-1">{t('emergencyModal.description')}</label>
             <textarea
               rows={3}
-              placeholder="उदा. गर्दी अचानक वाढली असून महिला व वृद्ध भाविकांना श्वास घेण्यास त्रास होत आहे, तात्काळ २ रुग्णवाहिका पाठवा."
+              placeholder={t('emergencyModal.descriptionPlaceholder')}
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full p-2.5 border border-hairline-strong rounded-md text-xs focus:border-primary outline-hidden"
+              className="w-full p-2.5 border border-clay rounded-md text-xs focus:border-ember outline-hidden"
             />
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-hairline-soft">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-clay">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-md border border-hairline text-steel hover:bg-surface font-medium"
+              className="px-4 py-2 rounded-md border border-clay text-charcoal hover:bg-cream font-medium"
             >
-              रद्द करा (Cancel)
+              {t('emergencyModal.cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-md shadow-md flex items-center gap-1.5 transition-colors"
+              className="bg-rust hover:bg-rust/80 text-white font-bold px-5 py-2 rounded-md shadow-md flex items-center gap-1.5 transition-colors"
             >
               <Send className="w-4 h-4" />
-              <span>{isSubmitting ? 'प्रसारित होत आहे...' : 'तातडीने प्रसारित करा (Broadcast Emergency)'}</span>
+              <span>{isSubmitting ? t('emergencyModal.sending') : t('emergencyModal.broadcast')}</span>
             </button>
           </div>
         </form>

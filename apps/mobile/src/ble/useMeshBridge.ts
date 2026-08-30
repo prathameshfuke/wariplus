@@ -17,6 +17,8 @@ import { syncQueueToServer } from './syncClient';
 import { apiPost, getApiBaseUrl } from '../lib/apiClient';
 import { getToken } from '../lib/authStore';
 import { getNickname } from '../lib/profileStore';
+import { isDemoModeSync } from '../lib/demoMode';
+import { makeDemoPeers, makeDemoZoneAlert, makeDemoDispatch } from '../lib/demoData';
 import type {
   AnyBleMessage,
   ZoneAlertMessage,
@@ -81,7 +83,7 @@ async function maybeBackgroundSync(): Promise<void> {
 }
 
 function wireNetInfo(): void {
-  if (netInfoWired) return;
+  if (netInfoWired || isDemoModeSync()) return;
   netInfoWired = true;
   NetInfo.addEventListener((netState) => {
     const reachable = Boolean(netState.isConnected && netState.isInternetReachable !== false);
@@ -131,7 +133,45 @@ async function ensureClient(): Promise<MeshClient> {
   return client;
 }
 
+let demoTimers: ReturnType<typeof setTimeout>[] = [];
+
+function clearDemoTimers(): void {
+  demoTimers.forEach(clearTimeout);
+  demoTimers = [];
+}
+
+/**
+ * Demo Mode never touches the real `react-native-ble-mesh` native module
+ * (which needs actual BLE hardware and can't run in Expo Go or a
+ * simulator) — instead it fakes peers appearing and, a few seconds later,
+ * a zone alert and a dispatch arriving, so the Flag/Tasks screens have
+ * something real to show without any live backend or mesh hardware.
+ */
+function startDemoMesh(): void {
+  setState({ isInternetReachable: true, isRunning: true, peers: makeDemoPeers() });
+  clearDemoTimers();
+  demoTimers.push(
+    setTimeout(() => {
+      void handleIncoming(makeDemoZoneAlert('H'));
+    }, 3000)
+  );
+  demoTimers.push(
+    setTimeout(() => {
+      void handleIncoming(makeDemoDispatch());
+    }, 6000)
+  );
+  demoTimers.push(
+    setTimeout(() => {
+      void handleIncoming(makeDemoZoneAlert('G'));
+    }, 12000)
+  );
+}
+
 async function startMesh(): Promise<void> {
+  if (isDemoModeSync()) {
+    startDemoMesh();
+    return;
+  }
   const c = await ensureClient();
   await c.start();
   senderId = senderId ?? (await getOrCreateSenderId());
@@ -139,6 +179,11 @@ async function startMesh(): Promise<void> {
 }
 
 async function stopMesh(): Promise<void> {
+  if (isDemoModeSync()) {
+    clearDemoTimers();
+    setState({ isRunning: false, peers: [] });
+    return;
+  }
   if (client) await client.stop();
   setState({ isRunning: false, peers: [] });
 }
@@ -201,6 +246,10 @@ async function sendEmergencyInternal(
 }
 
 async function sendAckInternal(originalMessageId: string, zoneId: string): Promise<void> {
+  if (isDemoModeSync()) {
+    await markMeshAcked(originalMessageId);
+    return;
+  }
   senderId = senderId ?? (await getOrCreateSenderId());
   const msg = makeAck(originalMessageId, senderId, zoneId);
   try {
@@ -233,6 +282,12 @@ export function useMeshBridge(): UseMeshBridgeResult {
   useEffect(() => {
     if (wired.current) return;
     wired.current = true;
+    if (isDemoModeSync()) {
+      // Demo Mode always presents as "online" — screens shouldn't have to
+      // wait for the user to tap "Start mesh" before demo data flows.
+      setState({ isInternetReachable: true });
+      return;
+    }
     wireNetInfo();
   }, []);
 

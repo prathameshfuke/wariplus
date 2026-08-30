@@ -7,6 +7,7 @@ import { useTranslationNative } from '@wariplus/i18n';
 import { i18nStorageAdapter } from '../../src/lib/i18nStorageAdapter';
 import { useMeshBridge, type ConnectionState } from '../../src/ble/useMeshBridge';
 import { getZoneCode, type ZoneCode } from '../../src/lib/profileStore';
+import { BrandMark } from '../../src/components/BrandMark';
 
 function connectivityMeta(state: ConnectionState, t: (key: string) => string) {
   switch (state) {
@@ -49,6 +50,10 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
+      <View style={styles.brandRow}>
+        <BrandMark size={40} />
+      </View>
+
       <Text style={styles.heading}>{t('mobile.home')}</Text>
 
       <View style={styles.card}>
@@ -112,6 +117,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cream,
     padding: spacing.lg,
     gap: spacing.md,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
   },
   heading: {
     fontFamily: 'DMSerifDisplay_400Regular',

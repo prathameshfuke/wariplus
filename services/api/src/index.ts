@@ -23,6 +23,14 @@ import predictionsRoutes from './routes/predictions.routes';
 import trainingRoutes from './routes/training.routes';
 import internalRoutes from './routes/internal.routes';
 
+// A single uncaught rejection anywhere (a transient DB hiccup, a stray
+// promise in a socket/event handler, etc.) must never take the whole
+// gateway down — log it and keep serving. This is a backstop; individual
+// handlers should still catch their own errors where practical.
+process.on('unhandledRejection', (reason) => {
+  console.error('[Gateway] Unhandled rejection:', reason);
+});
+
 const app = express();
 const httpServer = createServer(app);
 

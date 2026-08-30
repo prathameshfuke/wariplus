@@ -30,23 +30,23 @@ export const DindisList: React.FC<DindisListProps> = ({
           <div>
             <h2 className="text-base font-bold text-ink flex items-center gap-2">
               <Users className="w-4 h-4 text-ember" />
-              <span>नोंदणीकृत दिंडी व प्रमुख समन्वय कक्ष • Dindi Groups & Leader Network</span>
+              <span>{t('dindis.sectionTitle')}</span>
             </h2>
             <p className="text-xs text-charcoal mt-0.5">
-              Coordinated telemetry tracking across Sant Tukaram & Sant Dnyaneshwar Maharaj Palkhi dindis.
+              {t('dindis.subtitle')}
             </p>
           </div>
 
           {dindis.length > 0 && (
             <div className="flex items-center gap-3">
               <div className="bg-cream px-3 py-1 rounded-md border border-clay text-xs">
-                <span className="text-charcoal block text-[10px]">नोंदणीकृत भाविक (Total Pilgrims)</span>
+                <span className="text-charcoal block text-[10px]">{t('dindis.totalPilgrims')}</span>
                 <span className="font-bold font-mono text-ink text-sm">
                   {totalWarkaris.toLocaleString()}
                 </span>
               </div>
               <div className="bg-paper px-3 py-1 rounded-md border border-clay text-xs">
-                <span className="text-charcoal block text-[10px]">नोंदणीकृत दिंडी (Dindi Units)</span>
+                <span className="text-charcoal block text-[10px]">{t('dindis.dindiUnits')}</span>
                 <span className="font-bold font-mono text-ink text-sm">
                   {dindis.length}
                 </span>
@@ -60,7 +60,7 @@ export const DindisList: React.FC<DindisListProps> = ({
       <div className="bg-paper border border-clay rounded-xl p-4 shadow-soft">
         <h3 className="text-xs font-bold text-ink mb-3 flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-burnt" />
-          <span>सक्रिय दिंडी माहिती आणि प्रमुख संपर्क • Active Dindi Roster</span>
+          <span>{t('dindis.rosterTitle')}</span>
         </h3>
 
         {leaders.length === 0 ? (
@@ -68,7 +68,7 @@ export const DindisList: React.FC<DindisListProps> = ({
             <Users className="w-6 h-6 text-stone mx-auto mb-2" />
             <p className="text-xs font-semibold text-ink">{t('dashboard.noDindisRegistered')}</p>
             <p className="text-[11px] text-stone mt-1">
-              Leaders will appear here as soon as they register and start reporting from the field.
+              {t('dindis.leaderWillAppear')}
             </p>
           </div>
         ) : (
@@ -76,22 +76,22 @@ export const DindisList: React.FC<DindisListProps> = ({
             <table className="w-full text-left text-xs">
               <thead className="bg-cream border-y border-clay text-charcoal uppercase text-[10px]">
                 <tr>
-                  <th className="py-2 px-3">दिंडी नाव (Dindi Name)</th>
-                  <th className="py-2 px-3">प्रमुख (Leader)</th>
-                  <th className="py-2 px-3">संपर्क (Phone)</th>
-                  <th className="py-2 px-3">भाविक संख्या (Group Size)</th>
-                  <th className="py-2 px-3">सध्याचे स्थान (Current Zone)</th>
-                  <th className="py-2 px-3">सिग्नल स्थिती (Mesh Status)</th>
+                  <th className="py-2 px-3">{t('dindis.dindiName')}</th>
+                  <th className="py-2 px-3">{t('dindis.leader')}</th>
+                  <th className="py-2 px-3">{t('dindis.phone')}</th>
+                  <th className="py-2 px-3">{t('dindis.groupSize')}</th>
+                  <th className="py-2 px-3">{t('dindis.currentZone')}</th>
+                  <th className="py-2 px-3">{t('dindis.meshStatus')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-clay">
                 {leaders.map(l => (
                   <tr key={l.id} className="hover:bg-cream/50 transition-colors">
                     <td className="py-2.5 px-3 font-bold text-ink flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full bg-cream text-ember flex items-center justify-center font-bold text-xs border border-clay">
-                        दि
+                      <span className="w-6 h-6 rounded-full bg-cream text-ember flex items-center justify-center font-bold text-xs border border-clay font-mono">
+                        {(l.dindi?.name || t('dindis.defaultDindiName')).slice(0, 1)}
                       </span>
-                      <span>{l.dindi?.name || 'वारकरी संप्रदाय दिंडी मंडळ'}</span>
+                      <span>{l.dindi?.name || t('dindis.defaultDindiName')}</span>
                     </td>
                     <td className="py-2.5 px-3 font-medium text-ink">
                       {l.name}
@@ -100,18 +100,18 @@ export const DindisList: React.FC<DindisListProps> = ({
                       {l.phone}
                     </td>
                     <td className="py-2.5 px-3 font-mono font-bold text-ink">
-                      {l.dindi?.groupSize ?? '—'} वारकरी
+                      {l.dindi?.groupSize ?? '—'}
                     </td>
                     <td className="py-2.5 px-3">
                       <span className="bg-cream px-2 py-0.5 rounded font-mono text-[11px] border border-clay">
-                        {l.zone?.name || 'Unassigned'} {l.zone?.code ? `(${l.zone.code})` : ''}
+                        {l.zone?.name || t('dindis.unassigned')} {l.zone?.code ? `(${l.zone.code})` : ''}
                       </span>
                     </td>
                     <td className="py-2.5 px-3">
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         l.isOnline ? 'bg-sage/10 text-sage' : 'bg-stone/15 text-charcoal'
                       }`}>
-                        {l.isOnline ? 'ONLINE (BLE MESH)' : 'STALE / RECONNECTING'}
+                        {l.isOnline ? t('dindis.online') : t('dindis.reconnecting')}
                       </span>
                     </td>
                   </tr>

@@ -67,6 +67,26 @@ body {
   animation: pulse-warning 2.5s infinite;
 }
 
+/* Card entrance motion (design.md motion table: opacity + 4-8px vertical
+   movement over 220-320ms). Applied via .animate-card-enter, gated on
+   motion-safe: at the class-name level in components. */
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-card-enter {
+    animation: card-enter 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+}
+
 /* The signature sunset stripe gradient */
 .sunset-stripe {
   background: linear-gradient(90deg, #fa520f 0%, #ff8105 25%, #ffa110 50%, #ffd900 75%, #fff8e0 100%);

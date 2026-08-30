@@ -25,14 +25,14 @@ interface AlertEntry {
   timestamp: string;
 }
 
-function statusMeta(status: AlertEntry['status']) {
+function statusMeta(status: AlertEntry['status'], t: (key: string) => string) {
   switch (status) {
     case 'DANGER':
-      return { icon: 'alert-circle' as const, color: colors.rust };
+      return { icon: 'alert-circle' as const, color: colors.rust, label: t('status.danger') };
     case 'WARNING':
-      return { icon: 'warning' as const, color: colors.burnt };
+      return { icon: 'warning' as const, color: colors.burnt, label: t('status.warning') };
     default:
-      return { icon: 'checkmark-circle' as const, color: colors.sage };
+      return { icon: 'checkmark-circle' as const, color: colors.sage, label: t('status.safe') };
   }
 }
 
@@ -88,7 +88,7 @@ export default function FlagScreen() {
         ListEmptyComponent={<Text style={styles.emptyText}>{t('flagAlerts.empty')}</Text>}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         renderItem={({ item }) => {
-          const meta = statusMeta(item.status);
+          const meta = statusMeta(item.status, t);
           const acked = ackedIds.has(item.id);
           return (
             <View style={styles.card}>
@@ -96,7 +96,8 @@ export default function FlagScreen() {
                 <Ionicons name={meta.icon} size={24} color={meta.color} />
                 <View style={styles.cardTextGroup}>
                   <Text style={[styles.zoneLabel, { color: meta.color }]}>
-                    Zone {item.zoneId} · {item.status}
+                    {/* TODO: move to i18n dictionary once available (no "Zone" label key exists in flagAlerts) */}
+                    Zone {item.zoneId} · {meta.label}
                   </Text>
                   <Text style={styles.messageText}>{item.message}</Text>
                 </View>

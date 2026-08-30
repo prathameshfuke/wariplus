@@ -25,28 +25,42 @@ export function initSocket(server: Server) {
         socket.data.role = decoded.role;
         return next();
       } catch {
-        // Fall through to default admin
+        // Invalid/expired token — fall through to the same dev-bypass check
+        // as the missing-token case below, rather than defaulting to admin.
       }
     }
-    socket.data.userId = 'admin-default';
-    socket.data.role = 'ADMIN';
-    next();
+    // Same policy as middleware/auth.ts's authenticate(): reject by default;
+    // only fall back to a fake admin session when explicitly opted into via
+    // DEV_AUTH_BYPASS for local dev convenience.
+    if (env.NODE_ENV !== 'production' && env.DEV_AUTH_BYPASS === 'true') {
+      socket.data.userId = 'admin-default';
+      socket.data.role = 'ADMIN';
+      return next();
+    }
+    next(new Error('UNAUTHORIZED'));
   });
 
-  io.on('connection', async (socket) => {
+  io.on('connection', (socket) => {
     const { userId, role } = socket.data;
 
-    if (role === 'ADMIN') {
-      socket.join('admin');
-      const zones = await prisma.zone.findMany({ select: { id: true } });
-      zones.forEach(z => socket.join(`zone:${z.id}`));
-    } else if (role === 'LEADER') {
-      const leader = await prisma.leader.findUnique({ where: { userId }, select: { zoneId: true } });
-      if (leader?.zoneId) socket.join(`zone:${leader.zoneId}`);
-    } else if (role === 'VOLUNTEER') {
-      const volunteer = await prisma.volunteer.findUnique({ where: { userId }, select: { zoneId: true } });
-      if (volunteer?.zoneId) socket.join(`zone:${volunteer.zoneId}`);
-    }
+    (async () => {
+      if (role === 'ADMIN') {
+        socket.join('admin');
+        const zones = await prisma.zone.findMany({ select: { id: true } });
+        zones.forEach(z => socket.join(`zone:${z.id}`));
+      } else if (role === 'LEADER') {
+        const leader = await prisma.leader.findUnique({ where: { userId }, select: { zoneId: true } });
+        if (leader?.zoneId) socket.join(`zone:${leader.zoneId}`);
+      } else if (role === 'VOLUNTEER') {
+        const volunteer = await prisma.volunteer.findUnique({ where: { userId }, select: { zoneId: true } });
+        if (volunteer?.zoneId) socket.join(`zone:${volunteer.zoneId}`);
+      }
+    })().catch((err) => {
+      // A DB hiccup or query error here must never crash the whole API
+      // process — log it and leave the socket connected with no extra
+      // room memberships rather than taking every client down with it.
+      console.error('[Socket] Failed to join rooms for connection:', err);
+    });
   });
 
   return io;

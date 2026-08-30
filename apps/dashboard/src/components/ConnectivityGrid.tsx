@@ -90,10 +90,10 @@ export const ConnectivityGrid: React.FC<ConnectivityGridProps> = ({
           <div>
             <h2 className="text-base font-bold text-ink flex items-center gap-2">
               <Radio className="w-4 h-4 text-ember animate-pulse" />
-              <span>त्रिस्तरीय संपर्क जाळे • 3-Tier Resilient Communications Grid</span>
+              <span>{t('connectivityGrid.sectionTitle')}</span>
             </h2>
             <p className="text-xs text-charcoal mt-0.5">
-              Cellular ➔ BLE Mesh Peer-to-Peer Relay ➔ SMS Fallback for remote ghats & crowd network congestion.
+              {t('connectivityGrid.subtitle')}
             </p>
           </div>
 
@@ -103,10 +103,10 @@ export const ConnectivityGrid: React.FC<ConnectivityGridProps> = ({
                 meshCoveragePct >= 80 ? 'bg-sage/10 text-sage border-sage/30' : 'bg-apricot text-burnt border-burnt/30'
               }`}>
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                {meshCoveragePct}% Mesh Coverage ({onlineCount} / {leaders.length} Leaders)
+                {meshCoveragePct}% {t('connectivityGrid.meshCoverage')} ({t('connectivityGrid.leadersFraction', { online: String(onlineCount), total: String(leaders.length) })})
               </span>
             ) : (
-              <span className="text-xs text-stone">No leader telemetry yet.</span>
+              <span className="text-xs text-stone">{t('connectivityGrid.noTelemetry')}</span>
             )}
           </div>
         </div>

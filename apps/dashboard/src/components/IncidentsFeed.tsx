@@ -13,8 +13,9 @@ import {
   MapPin, 
   Ambulance, 
   Plus, 
-  ArrowUpRight 
+  ArrowUpRight
 } from 'lucide-react';
+import { useTranslation } from '@wariplus/i18n';
 
 interface IncidentsFeedProps {
   incidents: Incident[];
@@ -29,6 +30,7 @@ export const IncidentsFeed: React.FC<IncidentsFeedProps> = ({
   onOpenDispatch,
   onRefresh,
 }) => {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState<'ALL' | 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED'>('ALL');
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
 
@@ -83,13 +85,13 @@ export const IncidentsFeed: React.FC<IncidentsFeedProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-paper p-3.5 rounded-xl border border-clay shadow-soft">
         <div>
           <h2 className="text-base font-bold text-ink flex items-center gap-2">
-            <span>आपत्कालीन नियंत्रण व घटना नोंद • Incident & Emergency Log</span>
+            <span>{t('incidents.sectionTitle')}</span>
             <span className="text-xs bg-rust/10 text-rust px-2 py-0.5 rounded-full font-mono font-bold">
-              {incidents.filter(i => i.status !== 'RESOLVED').length} Open
+              {incidents.filter(i => i.status !== 'RESOLVED').length} {t('incidents.open')}
             </span>
           </h2>
           <p className="text-xs text-charcoal">
-            Realtime feed of distress calls, medical events, crowd congestions, and immediate dispatch requests.
+            {t('incidents.subtitle')}
           </p>
         </div>
 
@@ -113,10 +115,10 @@ export const IncidentsFeed: React.FC<IncidentsFeedProps> = ({
 
           <button
             onClick={onOpenReport}
-            className="bg-ember hover:bg-ember-deep text-white text-xs font-semibold px-3 py-1.5 rounded-md shadow-soft transition-colors flex items-center gap-1 whitespace-nowrap"
+            className="bg-ember hover:bg-burnt text-white text-xs font-semibold px-3 py-1.5 rounded-md shadow-soft transition-colors flex items-center gap-1 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
-            <span>नवीन आपत्कालीन नोंद (Report)</span>
+            <span>{t('incidents.report')}</span>
           </button>
         </div>
       </div>
@@ -125,9 +127,9 @@ export const IncidentsFeed: React.FC<IncidentsFeedProps> = ({
       <div className="space-y-2.5">
         {filtered.length === 0 ? (
           <div className="bg-paper border border-dashed border-clay rounded-xl p-8 text-center text-charcoal">
-            <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-            <p className="font-semibold text-ink">कोणतीही प्रलंबित घटना नाही • No Open Incidents</p>
-            <p className="text-xs text-charcoal mt-1">सर्व झोन सुरळीत व नियंत्रणात आहेत • All zones are calm and within safe threshold.</p>
+            <CheckCircle2 className="w-8 h-8 text-sage mx-auto mb-2" />
+            <p className="font-semibold text-ink">{t('incidents.noOpenTitle')}</p>
+            <p className="text-xs text-charcoal mt-1">{t('incidents.noOpenSub')}</p>
           </div>
         ) : (
           filtered.map(inc => {
@@ -137,7 +139,7 @@ export const IncidentsFeed: React.FC<IncidentsFeedProps> = ({
             return (
               <div
                 key={inc.id}
-                className={`bg-paper rounded-xl p-4 border transition-all ${
+                className={`animate-card-enter bg-paper rounded-xl p-4 border transition-all ${
                   isCritical && !isResolved
                     ? 'border-rust bg-rust/5 shadow-sm'
                     : isResolved
@@ -171,13 +173,13 @@ export const IncidentsFeed: React.FC<IncidentsFeedProps> = ({
                       </div>
 
                       <p className="text-xs text-ink font-medium mt-1">
-                        {inc.description || 'विशिष्ट वर्णन उपलब्ध नाही (No description provided)'}
+                        {inc.description || t('incidents.noDescription')}
                       </p>
 
                       {/* Dispatches attached to this incident */}
                       {inc.dispatches && inc.dispatches.length > 0 && (
                         <div className="flex items-center gap-2 mt-2">
-                          <span className="text-[11px] text-charcoal font-medium">नियुक्त केलेले दल (Dispatched):</span>
+                          <span className="text-[11px] text-charcoal font-medium">{t('incidents.dispatched')}:</span>
                           {inc.dispatches.map(d => (
                             <span 
                               key={d.id} 
@@ -200,7 +202,7 @@ export const IncidentsFeed: React.FC<IncidentsFeedProps> = ({
                         className="bg-cream hover:bg-clay text-ink border border-clay text-xs font-semibold px-3 py-1.5 rounded-md transition-colors flex items-center gap-1 shadow-soft"
                       >
                         <Ambulance className="w-3.5 h-3.5 text-ember" />
-                        <span>संसाधन पाठवा (Dispatch)</span>
+                        <span>{t('incidents.dispatch')}</span>
                       </button>
                     )}
 
@@ -208,9 +210,9 @@ export const IncidentsFeed: React.FC<IncidentsFeedProps> = ({
                       <button
                         disabled={isUpdating === inc.id}
                         onClick={() => handleStatusChange(inc.id, 'ACKNOWLEDGED')}
-                        className="bg-paper hover:bg-paper text-ink border border-clay text-xs font-medium px-2.5 py-1.5 rounded-md transition-colors"
+                        className="bg-paper hover:bg-cream text-ink border border-clay text-xs font-medium px-2.5 py-1.5 rounded-md transition-colors"
                       >
-                        Acknowledge
+                        {t('incidents.acknowledge')}
                       </button>
                     )}
 
@@ -221,11 +223,11 @@ export const IncidentsFeed: React.FC<IncidentsFeedProps> = ({
                         className="bg-sage hover:bg-sage/80 text-white text-xs font-semibold px-2.5 py-1.5 rounded-md transition-colors flex items-center gap-1 shadow-soft"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>निवारण (Resolve)</span>
+                        <span>{t('incidents.resolve')}</span>
                       </button>
                     ) : (
                       <span className="text-xs text-sage font-bold bg-sage/10 px-2.5 py-1 rounded border border-sage/30">
-                        ✓ निवारण झाले (Resolved)
+                        ✓ {t('incidents.resolved')}
                       </span>
                     )}
                   </div>

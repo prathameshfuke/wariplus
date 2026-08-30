@@ -1,19 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { 
-  Radio, 
-  AlertTriangle, 
-  Ambulance, 
-  Users, 
-  Flame, 
-  MapPin, 
-  Cpu, 
-  Search, 
-  Wifi, 
-  PlusCircle, 
-  Clock, 
-  ShieldCheck 
+import React, { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
+import {
+  AlertTriangle,
+  Ambulance,
+  Users,
+  MapPin,
+  Cpu,
+  Search,
+  Wifi,
+  PlusCircle,
+  ChevronDown,
 } from 'lucide-react';
 import { useTranslation } from '@wariplus/i18n';
 
@@ -39,117 +37,168 @@ export const Header: React.FC<HeaderProps> = ({
   stats,
   isSocketConnected,
 }) => {
-  const [time, setTime] = useState<string>('');
+  const [dateLabel, setDateLabel] = useState<string>('');
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
   const { t, locale, setLocale } = useTranslation();
 
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      setTime(now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }));
+      setDateLabel(now.toLocaleString(locale === 'mr' ? 'mr-IN' : 'en-IN', {
+        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+      }));
     };
     update();
-    const interval = setInterval(update, 1000);
+    const interval = setInterval(update, 30000);
     return () => clearInterval(interval);
-  }, []);
+  }, [locale]);
 
-  const tabs: { id: DashboardTab; label: string; labelMr: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'map', label: t('nav.map'), labelMr: 'थेट नकाशा', icon: <MapPin className="w-4 h-4" /> },
-    { id: 'incidents', label: t('nav.incidents'), labelMr: 'घटना केंद्र', icon: <AlertTriangle className="w-4 h-4" />, badge: stats.openIncidents },
-    { id: 'predictions', label: t('nav.predictions'), labelMr: '१५-मि. भाकीत', icon: <Cpu className="w-4 h-4" />, badge: stats.predictedDangers },
-    { id: 'resources', label: t('nav.resources'), labelMr: 'संसाधने व दल', icon: <Ambulance className="w-4 h-4" /> },
-    { id: 'connectivity', label: t('nav.connectivity'), labelMr: 'मेश कनेक्टिव्हिटी', icon: <Wifi className="w-4 h-4" /> },
-    { id: 'lostfound', label: t('nav.lostFound'), labelMr: 'हरवलेले व्यक्ती', icon: <Search className="w-4 h-4" /> },
-    { id: 'dindis', label: t('nav.dindis'), labelMr: 'दिंडी प्रमुख', icon: <Users className="w-4 h-4" /> },
+  // Close the More menu on outside click or Escape
+  useEffect(() => {
+    if (!isMoreOpen) return;
+    const handleClick = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setIsMoreOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMoreOpen(false);
+    };
+    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [isMoreOpen]);
+
+  const primaryTabs: { id: DashboardTab; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: 'map', label: t('nav.map'), icon: <MapPin className="w-4 h-4" /> },
+    { id: 'incidents', label: t('nav.incidents'), icon: <AlertTriangle className="w-4 h-4" />, badge: stats.openIncidents },
+    { id: 'predictions', label: t('nav.predictions'), icon: <Cpu className="w-4 h-4" />, badge: stats.predictedDangers },
   ];
 
-  return (
-    <header className="bg-canvas border-b border-hairline-soft sticky top-0 z-40 shadow-sm">
-      {/* Top operational status bar */}
-      <div className="bg-ink text-paper px-4 py-1.5 flex flex-wrap items-center justify-between text-xs">
-        <div className="flex items-center space-x-3">
-          <span className="flex items-center font-medium space-x-1.5 text-apricot">
-            <Radio className={`w-3.5 h-3.5 ${isSocketConnected ? 'animate-pulse text-sage' : 'text-rust'}`} />
-            <span>{isSocketConnected ? 'थेट संकेत प्रणाली सुरू • REALTIME ACTIVE' : 'पुनर्जोडणी सुरू... • RECONNECTING'}</span>
-          </span>
-          <span className="text-stone">|</span>
-          <span className="text-clay hidden md:inline">पंढरपूर आषाढी वारी २०२६ • Pandharpur Ashadhi Wari Command Grid</span>
-        </div>
+  const moreTabs: { id: DashboardTab; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: 'resources', label: t('nav.resources'), icon: <Ambulance className="w-4 h-4" /> },
+    { id: 'connectivity', label: t('nav.connectivity'), icon: <Wifi className="w-4 h-4" /> },
+    { id: 'lostfound', label: t('nav.lostFound'), icon: <Search className="w-4 h-4" /> },
+    { id: 'dindis', label: t('nav.dindis'), icon: <Users className="w-4 h-4" /> },
+  ];
 
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-1 text-clay">
-            <Clock className="w-3 h-3 text-apricot" />
-            <span className="font-mono font-medium tracking-wide">{time || 'LIVE UTC+05:30'}</span>
-          </div>
-          <div className="flex items-center space-x-1 bg-charcoal px-2 py-0.5 rounded text-apricot font-mono">
-            <span>MODEL: GB-FORECASTER Δ15</span>
-          </div>
+  const isMoreActive = moreTabs.some(tab => tab.id === activeTab);
+
+  return (
+    <header className="bg-paper border-b border-clay sticky top-0 z-40">
+      {/* Quiet context strip */}
+      <div className="bg-cream border-b border-clay px-4 py-1.5 flex items-center justify-between text-[11px] text-stone">
+        <div className="flex items-center gap-2">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${isSocketConnected ? 'bg-sage' : 'bg-rust'}`}
+            aria-hidden="true"
+          />
+          <span className="text-charcoal">
+            {isSocketConnected ? t('header.liveConnected') : t('header.reconnecting')}
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="hidden sm:inline border-l border-clay pl-3 font-mono">{dateLabel}</span>
         </div>
       </div>
 
-      {/* Main Header Content */}
-      <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-lg bg-cream border border-clay flex items-center justify-center text-ember font-display text-2xl font-bold shadow-soft">
-            वा
-          </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h1 className="text-xl font-bold text-ink tracking-tight font-product">
-                WariPlus
+      {/* Main bar: brand + primary nav + language + CTA */}
+      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-6 min-w-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Image
+              src="/logo.png"
+              alt={t('header.brand')}
+              width={950}
+              height={600}
+              className="h-8 w-auto shrink-0"
+              priority
+            />
+            <div className="hidden md:block leading-tight border-l border-clay pl-2.5">
+              <h1 className="text-sm font-bold text-ink tracking-tight font-product leading-none">
+                {t('header.brand')}
               </h1>
-              <span className="text-xs bg-clay text-ink px-2 py-0.5 rounded-full font-medium border border-clay">
-                वारी संचालन केंद्र
-              </span>
-              <span className="text-xs bg-sage/15 text-sage px-2 py-0.5 rounded-full font-medium border border-sage/30 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" /> नियंत्रण कक्ष (Control Room)
-              </span>
+              <span className="text-[11px] text-stone">{t('header.controlRoom')}</span>
             </div>
-            <p className="text-xs text-charcoal">
-              Unified Crowd Safety, 15-Minute ML Predictive Forecasting & Emergency Dispatch
-            </p>
           </div>
+
+          {/* Primary nav: 3 destinations */}
+          <nav className="flex items-center gap-1">
+            {primaryTabs.map(tab => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => onTabChange(tab.id)}
+                  className={`relative flex items-center gap-1.5 py-2 px-2.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    isActive ? 'border-ember text-ember' : 'border-transparent text-charcoal hover:text-ink'
+                  }`}
+                >
+                  {tab.icon}
+                  <span className="hidden sm:inline">{tab.label}</span>
+                  {typeof tab.badge === 'number' && tab.badge > 0 && (
+                    <span className={`text-[10px] leading-none px-1.5 py-0.5 rounded-full font-bold text-white ${
+                      tab.id === 'incidents' ? 'bg-rust' : 'bg-ember'
+                    }`}>
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+            {/* More menu */}
+            <div className="relative" ref={moreRef}>
+              <button
+                onClick={() => setIsMoreOpen(v => !v)}
+                aria-haspopup="menu"
+                aria-expanded={isMoreOpen}
+                className={`flex items-center gap-1 py-2 px-2.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  isMoreActive ? 'border-ember text-ember' : 'border-transparent text-charcoal hover:text-ink'
+                }`}
+              >
+                <span>{t('header.more')}</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isMoreOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isMoreOpen && (
+                <div
+                  role="menu"
+                  className="absolute left-0 top-full mt-1 w-56 bg-paper border border-clay rounded-lg shadow-soft py-1.5 z-50"
+                >
+                  {moreTabs.map(tab => (
+                    <button
+                      key={tab.id}
+                      role="menuitem"
+                      onClick={() => { onTabChange(tab.id); setIsMoreOpen(false); }}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium transition-colors ${
+                        activeTab === tab.id ? 'text-ember bg-apricot/40' : 'text-charcoal hover:bg-cream hover:text-ink'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        {tab.icon}
+                        {tab.label}
+                      </span>
+                      {typeof tab.badge === 'number' && tab.badge > 0 && (
+                        <span className="text-[10px] leading-none px-1.5 py-0.5 rounded-full font-bold text-white bg-ember">
+                          {tab.badge}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </nav>
         </div>
 
-        {/* Live KPI Tickers */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-          <div className="bg-paper px-3 py-1.5 rounded-md border border-clay flex items-center space-x-2">
-            <Users className="w-4 h-4 text-blueGray" />
-            <div>
-              <div className="text-[10px] text-charcoal font-medium leading-none">सक्रिय प्रमुख • LEADERS</div>
-              <div className="text-lg font-bold text-ink font-display leading-tight">{stats.activeLeaders}</div>
-            </div>
-          </div>
-
-          <div className={`px-3 py-1.5 rounded-md border flex items-center space-x-2 ${
-            stats.openIncidents > 0 ? 'bg-rust/10 border-rust/30 text-rust' : 'bg-paper border-clay'
-          }`}>
-            <AlertTriangle className={`w-4 h-4 ${stats.openIncidents > 0 ? 'text-rust animate-bounce' : 'text-stone'}`} />
-            <div>
-              <div className="text-[10px] uppercase font-medium leading-none">आपत्कालीन • OPEN INCIDENTS</div>
-              <div className="text-lg font-bold font-display leading-tight">{stats.openIncidents}</div>
-            </div>
-          </div>
-
-          <div className="bg-paper px-3 py-1.5 rounded-md border border-clay flex items-center space-x-2">
-            <Ambulance className="w-4 h-4 text-sage" />
-            <div>
-              <div className="text-[10px] uppercase text-charcoal font-medium leading-none">उपलब्ध रुग्णवाहिका • AMBULANCES</div>
-              <div className="text-lg font-bold text-ink font-display leading-tight">{stats.availableAmbulances}</div>
-            </div>
-          </div>
-
-          <div className={`px-3 py-1.5 rounded-md border flex items-center space-x-2 ${
-            stats.predictedDangers > 0 ? 'bg-apricot border-burnt/40 text-burnt pulse-breach-danger' : 'bg-paper border-clay'
-          }`}>
-            <Flame className={`w-4 h-4 ${stats.predictedDangers > 0 ? 'text-ember' : 'text-stone'}`} />
-            <div>
-              <div className="text-[10px] uppercase font-medium leading-none">भाकीत धोका • 15m DANGER</div>
-              <div className="text-lg font-bold font-display leading-tight">{stats.predictedDangers} ZONES</div>
-            </div>
-          </div>
-
+        <div className="flex items-center gap-2 shrink-0">
           {/* Language Toggle */}
-          <div className="flex items-center bg-paper border border-clay rounded-md overflow-hidden text-xs font-semibold shrink-0">
+          <div className="flex items-center bg-cream border border-clay rounded-md overflow-hidden text-xs font-semibold">
             <button
               type="button"
               onClick={() => setLocale('en')}
@@ -172,47 +221,14 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
 
-          {/* Quick Action Button */}
+          {/* Primary CTA */}
           <button
             onClick={onOpenEmergency}
-            className="bg-ember hover:bg-burnt text-white text-xs font-semibold px-3 py-2 rounded-md shadow-soft transition-colors flex items-center gap-1.5 whitespace-nowrap ml-1"
+            className="bg-ember hover:bg-burnt text-white text-xs font-semibold px-3 py-2 rounded-md shadow-soft transition-colors flex items-center gap-1.5 whitespace-nowrap"
           >
             <PlusCircle className="w-3.5 h-3.5" />
-            <span>आपत्कालीन नोंद (Report)</span>
+            <span>{t('header.reportEmergency')}</span>
           </button>
-        </div>
-      </div>
-
-      {/* Operational Navigation Tabs */}
-      <div className="bg-cream border-t border-clay px-4 overflow-x-auto">
-        <div className="max-w-7xl mx-auto flex space-x-1">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => onTabChange(tab.id)}
-                className={`flex items-center space-x-1.5 py-2.5 px-3.5 text-xs font-medium border-b-2 transition-all whitespace-nowrap ${
-                  isActive
-                    ? 'border-ember text-ember font-semibold bg-paper'
-                    : 'border-transparent text-charcoal hover:text-ink hover:border-clay'
-                }`}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-                {locale === 'en' && (
-                  <span className="text-[11px] opacity-75 hidden sm:inline">({tab.labelMr})</span>
-                )}
-                {typeof tab.badge === 'number' && tab.badge > 0 && (
-                  <span className={`ml-1 text-[10px] px-1.5 py-0.2 rounded-full font-bold text-white ${
-                    tab.id === 'incidents' ? 'bg-rust' : 'bg-ember'
-                  }`}>
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
         </div>
       </div>
     </header>

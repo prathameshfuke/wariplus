@@ -7,6 +7,7 @@ import {
   Flame,
   CheckCircle,
 } from 'lucide-react';
+import { useTranslation, TranslateFn } from '@wariplus/i18n';
 
 interface ZonesGridProps {
   zones: ZoneState[];
@@ -32,7 +33,8 @@ const ZoneCard: React.FC<{
   isSelected: boolean;
   onSelectZone: (zone: ZoneState) => void;
   large?: boolean;
-}> = ({ zone, isSelected, onSelectZone, large }) => {
+  t: TranslateFn;
+}> = ({ zone, isSelected, onSelectZone, large, t }) => {
   const isDanger = isDangerZone(zone);
   const isWarning = isWarningZone(zone);
   const ratio = densityRatio(zone);
@@ -40,7 +42,7 @@ const ZoneCard: React.FC<{
   return (
     <div
       onClick={() => onSelectZone(zone)}
-      className={`rounded-lg transition-all cursor-pointer border ${large ? 'p-5' : 'p-3.5'} ${
+      className={`animate-card-enter rounded-lg transition-all cursor-pointer border ${large ? 'p-5' : 'p-3.5'} ${
         isSelected
           ? 'border-ember bg-apricot/40 shadow-soft ring-2 ring-ember/20'
           : isDanger
@@ -84,7 +86,7 @@ const ZoneCard: React.FC<{
       {/* Density Bar */}
       <div className={large ? 'mt-4' : 'mt-3'}>
         <div className="flex items-center justify-between text-[11px] mb-1">
-          <span className="text-charcoal font-medium">घनता भार (Load):</span>
+          <span className="text-charcoal font-medium">{t('zones.load')}:</span>
           <span className="font-mono font-bold text-ink">
             {zone.currentDensity} / {(zone.safeCapacity / zone.areaM2).toFixed(1)} <span className="text-[9px] text-stone">/m²</span>
           </span>
@@ -103,18 +105,19 @@ const ZoneCard: React.FC<{
       <div className="mt-2.5 pt-2 border-t border-clay flex items-center justify-between text-[10px]">
         <span className="text-charcoal flex items-center gap-1">
           <Users className="w-3 h-3 text-stone" />
-          <span>{zone.activeLeaders} प्रमुख</span>
+          <span className="font-mono">{zone.activeLeaders}</span>
+          <span>{t('zones.leadersShort')}</span>
         </span>
 
         {zone.predictedStatus !== 'SAFE' ? (
           <span className="flex items-center gap-1 font-bold text-burnt bg-apricot px-1.5 py-0.5 rounded border border-burnt/30">
             <Flame className="w-3 h-3 text-burnt animate-pulse" />
-            <span>१५ मि: {zone.predictedStatus}</span>
+            <span>{t('zones.forecast15m')}: {zone.predictedStatus}</span>
           </span>
         ) : (
           <span className="text-sage flex items-center gap-1 font-medium">
             <CheckCircle className="w-3 h-3" />
-            <span>१५ मि: SAFE</span>
+            <span>{t('zones.forecast15m')}: {t('status.safe').toUpperCase()}</span>
           </span>
         )}
       </div>
@@ -127,6 +130,7 @@ export const ZonesGrid: React.FC<ZonesGridProps> = ({
   selectedZone,
   onSelectZone
 }) => {
+  const { t } = useTranslation();
   const dangerZones = zones.filter(isDangerZone);
   const otherZones = zones.filter(z => !isDangerZone(z));
 
@@ -134,9 +138,9 @@ export const ZonesGrid: React.FC<ZonesGridProps> = ({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-ink flex items-center gap-2">
-          <span>सर्व कार्यरत झोन तपशील • 8 Operational Corridor Zones</span>
+          <span>{t('zones.sectionTitle')}</span>
           <span className="text-xs bg-clay text-ink px-2 py-0.5 rounded-full font-mono border border-clay">
-            {zones.length} Active Zones
+            {zones.length} {t('zones.activeZones')}
           </span>
         </h3>
       </div>
@@ -151,6 +155,7 @@ export const ZonesGrid: React.FC<ZonesGridProps> = ({
               isSelected={selectedZone?.zoneId === zone.zoneId}
               onSelectZone={onSelectZone}
               large
+              t={t}
             />
           ))}
         </div>
@@ -163,6 +168,7 @@ export const ZonesGrid: React.FC<ZonesGridProps> = ({
             zone={zone}
             isSelected={selectedZone?.zoneId === zone.zoneId}
             onSelectZone={onSelectZone}
+            t={t}
           />
         ))}
       </div>

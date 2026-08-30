@@ -7,11 +7,22 @@ import { useTranslationNative } from '@wariplus/i18n';
 import { i18nStorageAdapter } from '../src/lib/i18nStorageAdapter';
 import { apiPost } from '../src/lib/apiClient';
 import { setSession, type AuthRole } from '../src/lib/authStore';
+import { BrandMark } from '../src/components/BrandMark';
+import { setDemoMode } from '../src/lib/demoMode';
+import { setNickname, setZoneCode } from '../src/lib/profileStore';
 
 interface DevLoginResponse {
   token: string;
   user: { id: string; name: string; role: string };
 }
+
+/**
+ * Test-only phone number for skipping manual entry during local/demo use.
+ * `POST /auth/dev-login` (non-production only) accepts any phone number
+ * with no real OTP verification, so this isn't a special backdoor value —
+ * it's just a convenience shortcut to that same dev-login path.
+ */
+const MOCK_TEST_PHONE = '9999999999';
 
 export default function LoginScreen() {
   const { t } = useTranslationNative(i18nStorageAdapter);
@@ -20,13 +31,13 @@ export default function LoginScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = async () => {
-    if (!phone.trim() || submitting) return;
+  const login = async (phoneValue: string) => {
+    if (!phoneValue.trim() || submitting) return;
     setSubmitting(true);
     setError(null);
     try {
-      const data = await apiPost<DevLoginResponse>('/api/v1/auth/dev-login', { phone: phone.trim(), role });
-      await setSession(data.token, phone.trim(), role);
+      const data = await apiPost<DevLoginResponse>('/api/v1/auth/dev-login', { phone: phoneValue.trim(), role });
+      await setSession(data.token, phoneValue.trim(), role);
       router.replace('/(tabs)/home');
     } catch {
       setError(t('auth.loginFailed'));
@@ -35,9 +46,20 @@ export default function LoginScreen() {
     }
   };
 
+  const handleLogin = () => login(phone);
+  const handleTestLogin = () => login(MOCK_TEST_PHONE);
+  const handleViewDemo = async () => {
+    await setDemoMode(true);
+    await setNickname('Demo Leader');
+    await setZoneCode('H');
+    await login(MOCK_TEST_PHONE);
+  };
+
   return (
     <View style={styles.container}>
-      <Ionicons name="shield-checkmark" size={56} color={colors.ember} />
+      <View style={styles.brandRow}>
+        <BrandMark size={64} />
+      </View>
       <Text style={styles.title}>{t('auth.title')}</Text>
 
       <Text style={styles.label}>{t('auth.phoneLabel')}</Text>
@@ -102,6 +124,16 @@ export default function LoginScreen() {
           </>
         )}
       </Pressable>
+
+      <Pressable style={styles.testLoginButton} onPress={handleTestLogin} disabled={submitting}>
+        <Ionicons name="flash" size={18} color={colors.blueGray} />
+        <Text style={styles.testLoginText}>{t('auth.testLogin', { phone: MOCK_TEST_PHONE })}</Text>
+      </Pressable>
+
+      <Pressable style={styles.demoButton} onPress={handleViewDemo} disabled={submitting}>
+        <Ionicons name="play-circle" size={20} color={colors.paper} />
+        <Text style={styles.demoButtonText}>{t('auth.viewDemo')}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -114,6 +146,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
+  },
+  brandRow: {
+    alignItems: 'center',
+    marginBottom: spacing.md,
   },
   title: {
     fontFamily: 'DMSerifDisplay_400Regular',
@@ -195,6 +231,34 @@ const styles = StyleSheet.create({
   submitText: {
     fontFamily: 'Manrope_700Bold',
     fontSize: 16,
+    color: colors.paper,
+  },
+  testLoginButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: 44,
+    marginTop: spacing.sm,
+  },
+  testLoginText: {
+    fontFamily: 'Manrope_500Medium',
+    fontSize: 13,
+    color: colors.blueGray,
+  },
+  demoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: 56,
+    borderRadius: consumerRadius.md,
+    backgroundColor: colors.charcoal,
+    marginTop: spacing.md,
+  },
+  demoButtonText: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 15,
     color: colors.paper,
   },
 });

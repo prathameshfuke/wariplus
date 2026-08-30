@@ -1,7 +1,7 @@
 import { View, Pressable, Text, StyleSheet, Platform } from 'react-native';
 import { Tabs, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@wariplus/design-tokens';
+import { colors, spacing, consumerRadius } from '@wariplus/design-tokens';
 import { useTranslationNative } from '@wariplus/i18n';
 import { i18nStorageAdapter } from '../../src/lib/i18nStorageAdapter';
 
@@ -30,21 +30,21 @@ export default function TabLayout() {
         <Tabs.Screen
           name="home"
           options={{
-            title: 'Home',
+            title: t('mobile.home'),
             tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} />,
           }}
         />
         <Tabs.Screen
           name="flag"
           options={{
-            title: 'Flag',
+            title: t('mobile.flag'),
             tabBarIcon: ({ color, size }) => <Ionicons name="flag" color={color} size={size} />,
           }}
         />
         <Tabs.Screen
           name="tasks"
           options={{
-            title: 'Tasks',
+            title: t('mobile.tasks'),
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="checkbox" color={color} size={size} />
             ),
@@ -53,7 +53,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="lost-found"
           options={{
-            title: 'Lost & Found',
+            title: t('mobile.lostFound'),
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="search" color={color} size={size} />
             ),
@@ -62,7 +62,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="profile"
           options={{
-            title: 'Profile',
+            title: t('mobile.profile'),
             tabBarIcon: ({ color, size }) => <Ionicons name="person" color={color} size={size} />,
           }}
         />
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     bottom: Platform.select({ ios: 96, android: 76, default: 76 }),
     minHeight: 56,
     paddingHorizontal: spacing.md,
-    borderRadius: 28,
+    borderRadius: consumerRadius.lg,
     backgroundColor: colors.ember,
     flexDirection: 'row',
     alignItems: 'center',
