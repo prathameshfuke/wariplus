@@ -59,13 +59,28 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (!authChecked) return;
-    const onLoginScreen = segments[0] === 'login';
-    if (!hasSession && !onLoginScreen) {
-      router.replace('/login');
-    } else if (hasSession && onLoginScreen) {
-      router.replace('/(tabs)/home');
-    }
-  }, [authChecked, hasSession, segments, router]);
+    let cancelled = false;
+    (async () => {
+      // Re-read the token on every navigation rather than trusting the
+      // boot-time `hasSession` snapshot — login.tsx sets the token via
+      // setSession() and then replaces the route, but that doesn't flow
+      // back into this component's state, so a stale `false` here would
+      // immediately bounce a freshly-logged-in user back to /login.
+      const token = await getToken();
+      if (cancelled) return;
+      const has = Boolean(token);
+      setHasSession(has);
+      const onLoginScreen = segments[0] === 'login';
+      if (!has && !onLoginScreen) {
+        router.replace('/login');
+      } else if (has && onLoginScreen) {
+        router.replace('/(tabs)/home');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authChecked, segments, router]);
 
   if ((!fontsLoaded && !fontError) || !authChecked) {
     return (
