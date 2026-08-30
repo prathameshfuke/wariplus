@@ -47,7 +47,6 @@
     },
     "plugins": [
       "expo-router",
-      "expo-status-bar",
       "react-native-ble-plx",
       "expo-font",
       "expo-secure-store",
